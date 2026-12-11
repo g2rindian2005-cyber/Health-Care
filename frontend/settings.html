@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — HealthCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=7">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content" id="mainContent">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Settings</h1>
+          <p>Profile and local application preferences. Stored in this browser only — no backend changes.</p>
+        </div>
+      </div>
+
+      <div class="card settings-card" style="margin-bottom:20px;">
+        <div class="card-header"><div class="card-header-left"><h3>Profile</h3><p>Shown in the sidebar and topbar</p></div></div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label" for="settingsUserName">Display name</label>
+            <input type="text" class="form-control" id="settingsUserName" placeholder="Administrator">
+          </div>
+        </div>
+      </div>
+
+      <div class="card settings-card" style="margin-bottom:20px;">
+        <div class="card-header"><div class="card-header-left"><h3>Supabase Connection</h3><p>Project URL from js/config.js, used by js/api.js</p></div></div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label" for="settingsApiBase">Supabase project URL</label>
+            <input type="url" class="form-control" id="settingsApiBase" placeholder="Paste your Supabase URL in js/config.js" readonly>
+            <p style="font-size:12px; color:var(--gray-500); margin-top:6px;">Set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in <code>frontend/js/config.js</code>. Never put the service_role key in frontend code.</p>
+          </div>
+        </div>
+      </div>
+      <div style="max-width:720px; display:flex; gap:10px;">
+        <button class="btn btn-primary" id="saveSettingsBtn" onclick="saveSettings()">Save Settings</button>
+        <button class="btn btn-outline" onclick="location.reload()">Reload</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/ui.js"></script>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/api.js"></script>
+<script>
+  initApp({ page: 'settings', title: 'Settings', subtitle: 'Settings' });
+
+  /* Prefill from local storage */
+  (function loadSettings() {
+    try {
+      document.getElementById('settingsUserName').value =
+        localStorage.getItem('hms_user') || sessionStorage.getItem('hms_user') || '';
+      document.getElementById('settingsApiBase').value = (window.HMS_CONFIG && window.HMS_CONFIG.SUPABASE_URL) || '';
+    } catch (e) {}
+  })();
+
+  function saveSettings() {
+    try {
+      const name = document.getElementById('settingsUserName').value.trim();
+      if (name) {
+        localStorage.setItem('hms_user', name);
+        if (sessionStorage.getItem('hms_user')) sessionStorage.setItem('hms_user', name);
+        const el = document.getElementById('sidebarUserName');
+        if (el) el.textContent = name;
+        const av = document.getElementById('sidebarUserAvatar');
+        if (av) av.textContent = name[0].toUpperCase();
+      }
+    } catch (e) {
+      showToast('Could not save settings in this browser.', 'error');
+      return;
+    }
+    showToast('Settings saved.', 'success');
+  }
+</script>
+</body>
+</html>

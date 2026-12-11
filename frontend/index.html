@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthCare — Hospital Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <style>
+    /* LANDING v8 — dark blue premium (matches dashboard + login v8) */
+    body { background: #070f24; }
+    .landing-page {
+      min-height: 100vh; display: flex; flex-direction: column;
+      background:
+        radial-gradient(1000px 500px at 90% -10%, rgba(37, 99, 235, .20), transparent 60%),
+        radial-gradient(800px 500px at -10% 110%, rgba(13, 148, 136, .12), transparent 60%),
+        linear-gradient(135deg, #070f24 0%, #0a1f4d 55%, #0b2a63 100%);
+      color: #fff;
+    }
+
+    /* Nav */
+    .landing-nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      border-bottom: 1px solid rgba(147, 197, 253, .14);
+      background: rgba(7, 15, 36, .75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .landing-nav-logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .landing-nav-logo .icon { width:36px; height:36px; background:linear-gradient(135deg,var(--blue-600),var(--teal-600)); border-radius:8px; display:flex; align-items:center; justify-content:center; box-shadow: 0 8px 20px -6px rgba(37, 99, 235, .6); }
+
+    /* Buttons on dark */
+    .landing-page .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      box-shadow: 0 12px 28px -8px rgba(37, 99, 235, .65);
+    }
+    .landing-page .btn-outline {
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .25);
+      color: #fff; box-shadow: none;
+    }
+    .landing-page .btn-outline:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .4); color: #fff; }
+
+    /* Hero */
+    .hero { padding: 54px 48px 46px; text-align: center; max-width: 900px; margin: 0 auto; }
+    .hero-badge { display:inline-flex; align-items:center; gap:6px; background: rgba(255,255,255,.08); color:#93c5fd; border:1px solid rgba(255,255,255,.16); padding:5px 14px; border-radius:99px; font-size:12.5px; font-weight:600; margin-bottom:24px; backdrop-filter: blur(6px); }
+    .hero h1 { font-size: 52px; font-weight: 800; color: #fff; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 20px; }
+    .hero h1 span { background: linear-gradient(90deg, #60a5fa, #38bdf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+    .hero p { font-size: 18px; color: rgba(219, 234, 254, .75); max-width: 560px; margin: 0 auto 36px; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* Photo band on dark */
+    .photo-frame { box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .6); border: 1px solid rgba(255, 255, 255, .12); }
+    .gallery-card { box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .12); }
+
+    /* Features */
+    .features { padding: 48px; background: transparent; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+    .features h2 { text-align: center; font-size: 32px; font-weight: 800; color: #fff; margin-bottom: 40px; }
+    .feature-card { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--radius-lg); padding: 24px; transition: var(--transition-md); backdrop-filter: blur(10px); }
+    .feature-card:hover { box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .6); transform: translateY(-2px); border-color: rgba(147, 197, 253, .35); }
+    .feature-icon { width:44px; height:44px; border-radius:var(--radius); display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+    .feature-card h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .feature-card p { font-size: 13px; color: rgba(219, 234, 254, .7); line-height: 1.6; }
+
+    /* Tech stack */
+    .tech { padding: 48px; text-align: center; }
+    .tech h2 { font-size: 18px; font-weight: 600; color: rgba(219, 234, 254, .55); margin-bottom: 24px; }
+    .tech-tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .tech-tag { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); color: rgba(219, 234, 254, .85); padding: 6px 16px; border-radius: 99px; font-size: 13px; font-weight: 500; }
+
+    /* Footer */
+    .landing-footer { padding: 24px 48px; border-top: 1px solid rgba(255, 255, 255, .12); display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: rgba(219, 234, 254, .6); }
+  </style>
+</head>
+<body>
+<div class="landing-page">
+
+  <!-- Nav -->
+  <nav class="landing-nav">
+    <div class="landing-nav-logo">
+      <div class="icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      HealthCare
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Go to Dashboard</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Hospital Operations, Simplified
+    </div>
+    <h1>Your hospital,<br><span>one dashboard.</span></h1>
+    <p>Admissions, doctors, diagnoses, billing and dues — every department works from the same live records, in real time. No paperwork, no spreadsheets, no guesswork.</p>
+    <div class="hero-actions">
+      <a href="login.html" class="btn btn-primary btn-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+        Launch Dashboard
+      </a>
+      <a href="dashboard.html" class="btn btn-outline btn-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        View Dashboard
+      </a>
+    </div>
+  </section>
+  <!-- Photo band -->
+  <section class="photo-band">
+    <div class="photo-frame">
+      <img src="https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&w=1600&q=70" alt="HealthCare surgical team at work">
+      <div class="photo-frame-caption">
+        <strong>Care, coordinated in real time</strong>
+        <span>Every team sees the same live patient record</span>
+      </div>
+    </div>
+    <div class="gallery-grid">
+      <figure class="gallery-card">
+        <img src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=800&q=70" alt="Patient ward">
+        <figcaption>Patient Wards</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="https://images.unsplash.com/photo-1666214280557-f1b5022eb634?auto=format&fit=crop&w=800&q=70" alt="Doctor consultation">
+        <figcaption>Consultations</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=800&q=70" alt="Diagnostics laboratory">
+        <figcaption>Diagnostics Lab</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <h2>Built for every desk in the hospital</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--blue-50);color:var(--blue-600);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <h3>Patient Management</h3>
+        <p>Register patients, manage profiles, view complete medical history, disease records, and billing — all in one place.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--green-50);color:var(--green-600);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        </div>
+        <h3>Billing & Invoicing</h3>
+        <p>Generate professional invoices, track payments, manage dues, and print or download PDF bills for patients.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--purple-50);color:var(--purple-600);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+        </div>
+        <h3>Disease Management</h3>
+        <p>Record diagnoses, track treatment progress, severity levels, follow-up dates, and patient disease history.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--teal-50);color:var(--teal-600);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="M12 3v6"/></svg>
+        </div>
+        <h3>Doctor Management</h3>
+        <p>Manage doctor profiles, specializations, schedules, availability status, and patient assignments.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--amber-50);color:var(--amber-600);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+        </div>
+        <h3>Appointments</h3>
+        <p>Schedule and manage doctor-patient appointments, track rooms, and maintain complete appointment history.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--red-50);color:var(--red-600);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h3>Analytics Dashboard</h3>
+        <p>Real-time stats, revenue charts, patient admissions, doctor availability, and system-wide alerts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech Stack -->
+  <section class="tech">
+    <h2>Built with</h2>
+    <div class="tech-tags">
+      <span class="tech-tag">Supabase</span>
+      <span class="tech-tag">PostgreSQL</span>
+      <span class="tech-tag">Supabase Auth</span>
+      <span class="tech-tag">Row Level Security</span>
+      <span class="tech-tag">Email Service</span>
+      <span class="tech-tag">Edge Functions</span>
+      <span class="tech-tag">SQL Schema</span>
+      <span class="tech-tag">JavaScript</span>
+      <span class="tech-tag">Chart.js</span>
+      <span class="tech-tag">Lucide Icons</span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <span>© 2026 HealthCare · Created by Gokul Rathod</span>
+    <a href="login.html" class="btn btn-primary btn-sm">Enter System →</a>
+  </footer>
+
+</div>
+</body>
+</html>

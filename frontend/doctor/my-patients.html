@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Patients — HealthCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=8">
+  <style>
+    /* ── Light background + dark premium cards (approved demo look) ── */
+    .card { background:linear-gradient(155deg, #0d2f6b 0%, #0a2450 55%, #0e2f6e 100%); border:1px solid rgba(147,197,253,.22); color:#e6eef7; box-shadow:0 1px 2px rgba(10,25,66,.25), 0 18px 38px -14px rgba(11,47,107,.55); }
+    .card-header { border-bottom-color:rgba(255,255,255,.12); }
+    .card-header-left h3, .card h3 { color:#fff; }
+    .card-header-left p { color:rgba(219,234,254,.78); }
+    .card thead th { color:rgba(219,234,254,.70); background:rgba(255,255,255,.06); border-bottom-color:rgba(255,255,255,.12); }
+    .card tbody td { color:#e6eef7; border-bottom-color:rgba(255,255,255,.08); }
+    .card tbody tr:hover { background:rgba(255,255,255,.04); }
+  </style>
+</head>
+<body class="dash-blue">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>My Patients</h1>
+          <p>Patients assigned to you by the administrator</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="my-appointments.html" class="btn btn-primary btn-sm">My Appointments</a>
+        </div>
+      </div>
+
+      <!-- No doctor record yet -->
+      <div class="card" id="noProfileCard" style="display:none;">
+        <div class="card-body" style="text-align:center; padding:36px 20px;">
+          <h3 style="margin-bottom:8px;">No doctor record found</h3>
+          <p style="font-size:13.5px; color:rgba(219,234,254,.78); margin-bottom:18px;">We could not find a doctor record for your account yet. Ask the hospital administrator to add your doctor profile with this email address.</p>
+        </div>
+      </div>
+
+      <div id="patientsWrap" style="display:none;">
+        <!-- Stats -->
+        <div class="stat-grid" style="grid-template-columns:repeat(3,1fr); margin-bottom:20px;">
+          <div class="stat-card stat-blue"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="stat-info"><div class="stat-value" id="totalPatients">—</div><div class="stat-label">Total Patients</div></div></div>
+          <div class="stat-card stat-amber"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="stat-info"><div class="stat-value" id="upcomingPatients">—</div><div class="stat-label">Upcoming Appointments</div></div></div>
+          <div class="stat-card stat-teal"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div><div class="stat-info"><div class="stat-value" id="totalAppts">—</div><div class="stat-label">Total Appointments</div></div></div>
+        </div>
+
+        <!-- Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left"><h3>Patients</h3><p>Only patients assigned to you are shown here</p></div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Patient</th><th>Contact</th><th>Last Appointment</th><th>Appointments</th>
+                </tr>
+              </thead>
+              <tbody id="patientTable"><tr><td colspan="4"><div class="spinner"></div></td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="patientPagination"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/ui.js"></script>
+<script src="../js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/api.js"></script>
+<script>
+  initApp({ page: 'my-patients', title: 'My Patients', subtitle: 'My Practice' });
+
+  let myDid = null, allPatients = [], patientPage = 1;
+  const perPage = 8;
+
+  /* DID is resolved exactly like the patient PID pattern:
+     cached sessionStorage 'hms_did', else DoctorsAPI.byEmail(getMyEmail()). */
+  async function resolveMyDoctor() {
+    const cached = sessionStorage.getItem('hms_did');
+    if (cached) return parseInt(cached, 10);
+    const email = getMyEmail();
+    if (!email) return null;
+    const res = await DoctorsAPI.byEmail(email);
+    if (res && res.doctor) {
+      const did = res.doctor.doctor_id;
+      try { sessionStorage.setItem('hms_did', String(did)); } catch (e) {}
+      return did;
+    }
+    return null;
+  }
+
+  async function init() {
+    myDid = await resolveMyDoctor();
+    if (!myDid) {
+      document.getElementById('noProfileCard').style.display = 'block';
+      return;
+    }
+    document.getElementById('patientsWrap').style.display = 'block';
+    const data = await DoctorsAPI.forDoctor(myDid);
+    const appts = (data && data.assignments) || [];
+
+    /* One row per unique patient, with their latest appointment. */
+    const byPid = {};
+    appts.forEach(a => {
+      const pid = a.patient_id;
+      if (!byPid[pid]) byPid[pid] = { patient_id: pid, patient_name: a.patient_name || 'Patient', count: 0, last: null, disease: '' };
+      byPid[pid].count += 1;
+      if (!byPid[pid].last || new Date(a.appointment_date) > new Date(byPid[pid].last)) byPid[pid].last = a.appointment_date;
+      if (a.disease_name) byPid[pid].disease = a.disease_name;
+    });
+    const pids = Object.keys(byPid).map(Number);
+
+    /* Contact details come from the patient record (live API data only). */
+    const details = {};
+    await Promise.all(pids.map(async pid => {
+      try {
+        const res = await PatientsAPI.get(pid);
+        if (res && res.patient) details[pid] = res.patient;
+      } catch (e) { /* keep the row with name only */ }
+    }));
+    allPatients = pids.map(pid => {
+      const d = details[pid] || {};
+      return {
+        patient_id: pid,
+        name: byPid[pid].patient_name,
+        phone: d.phone || '—',
+        email: d.email || '—',
+        disease: byPid[pid].disease || '—',
+        last: byPid[pid].last,
+        count: byPid[pid].count,
+      };
+    });
+    allPatients.sort((a, b) => new Date(b.last || 0) - new Date(a.last || 0));
+
+    document.getElementById('totalPatients').textContent = allPatients.length;
+    document.getElementById('upcomingPatients').textContent = appts.filter(a => a.status !== 'Completed' && new Date(a.appointment_date) >= new Date()).length;
+    document.getElementById('totalAppts').textContent = appts.length;
+
+    renderPatients();
+  }
+
+  function renderPatients() {
+    const page = allPatients.slice((patientPage - 1) * perPage, patientPage * perPage);
+    document.getElementById('patientTable').innerHTML = page.length
+      ? page.map(p => `
+        <tr>
+          <td class="fw-600">${p.name} <span class="text-muted">(PID ${p.patient_id})</span></td>
+          <td class="text-muted">${p.phone}<br>${p.email}</td>
+          <td class="text-muted">${(p.last || '').toString().slice(0, 16) || '—'}</td>
+          <td><span class="badge badge-gray">${p.count} appointment${p.count === 1 ? '' : 's'}</span></td>
+        </tr>`).join('')
+      : `<tr><td colspan="4"><div class="empty-state"><h4>No patients assigned yet</h4><p>Patients assigned to you by the administrator will appear here.</p></div></td></tr>`;
+    buildPagination(document.getElementById('patientPagination'), allPatients.length, patientPage, perPage, p => { patientPage = p; renderPatients(); });
+  }
+
+  init();
+</script>
+</body>
+</html>

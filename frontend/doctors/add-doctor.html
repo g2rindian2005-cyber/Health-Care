@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Doctor — HealthCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=7">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Register New Doctor</h1>
+          <p>Add a new medical professional to the hospital system</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="appointments.html" class="btn btn-outline btn-sm">← Back to Doctors</a>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:20px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left"><h3>Doctor Profile</h3><p>Personal and professional information</p></div>
+            <span class="badge badge-info" id="doctorIdBadge">Auto ID</span>
+          </div>
+          <div class="card-body">
+            <form id="addDoctorForm" novalidate>
+
+              <div class="form-section">
+                <div class="form-section-title">Personal Information</div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">First Name <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="firstName" placeholder="e.g. Dr. Anil" required>
+                    <span class="form-error">First name is required.</span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Last Name <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="lastName" placeholder="e.g. Gupta" required>
+                    <span class="form-error">Last name is required.</span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Gender</label>
+                    <select class="form-control" id="gender">
+                      <option value="">Select</option>
+                      <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" id="dob">
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-title">Professional Details</div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Specialization <span class="required">*</span></label>
+                    <select class="form-control" id="specialization" required>
+                      <option value="">Select specialization</option>
+                      <option>General Physician</option><option>Cardiologist</option>
+                      <option>Neurologist</option><option>Orthopedic</option>
+                      <option>Pediatrician</option><option>Gynecologist</option>
+                      <option>Dermatologist</option><option>Oncologist</option>
+                      <option>Radiologist</option><option>Psychiatrist</option>
+                      <option>Pulmonologist</option><option>Gastroenterologist</option>
+                      <option>ENT Specialist</option><option>Ophthalmologist</option>
+                      <option>Urologist</option><option>Surgeon</option>
+                    </select>
+                    <span class="form-error">Please select a specialization.</span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <input type="text" class="form-control" id="department" placeholder="e.g. Cardiology">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Qualification</label>
+                    <input type="text" class="form-control" id="qualification" placeholder="e.g. MBBS, MD, DM">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Experience (Years)</label>
+                    <input type="number" class="form-control" id="experience" placeholder="e.g. 12" min="0">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Consultation Fee (₹)</label>
+                    <input type="number" class="form-control" id="consultFee" placeholder="e.g. 800" min="0">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Availability</label>
+                    <select class="form-control" id="availability">
+                      <option>Available</option><option>Busy</option><option>On Leave</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Available Hours</label>
+                    <input type="text" class="form-control" id="availHours" placeholder="e.g. Mon-Sat 10:00-13:00, 17:00-20:00">
+                    <span style="font-size:11.5px; color:var(--gray-400);">Time slots, comma separated. A slot without days uses the days from the previous slot.</span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">License Number</label>
+                    <input type="text" class="form-control" id="license" placeholder="Medical license number">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Joining Date</label>
+                    <input type="date" class="form-control" id="joiningDate">
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section mb-0">
+                <div class="form-section-title">Contact Information</div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Phone <span class="required">*</span></label>
+                    <input type="tel" class="form-control" id="phone" placeholder="e.g. 9000012345" required>
+                    <span class="form-error">Phone number is required.</span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" placeholder="doctor@hospital.com">
+                  </div>
+                </div>
+              </div>
+
+            </form>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-outline" onclick="document.getElementById('addDoctorForm').reset()">Clear</button>
+            <button class="btn btn-primary" id="submitBtn" onclick="submitDoctor()">Register Doctor</button>
+          </div>
+        </div>
+
+        <!-- Side -->
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <div class="card-header"><div class="card-header-left"><h3>Doctor ID Preview</h3></div></div>
+            <div class="card-body" style="text-align:center; padding:28px;">
+              <div style="font-size:32px; font-weight:800; color:var(--teal-600); letter-spacing:2px;">DOC-????</div>
+              <p style="font-size:12px; color:var(--gray-400); margin-top:8px;">Auto-assigned on registration</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-header-left"><h3>Availability Status</h3></div></div>
+            <div class="card-body">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="d-flex align-center gap-8"><span class="badge badge-success">Available</span><span style="font-size:12.5px; color:var(--gray-500);">Ready to accept patients</span></div>
+                <div class="d-flex align-center gap-8"><span class="badge badge-warning">Busy</span><span style="font-size:12.5px; color:var(--gray-500);">Currently in consultation</span></div>
+                <div class="d-flex align-center gap-8"><span class="badge badge-gray">On Leave</span><span style="font-size:12.5px; color:var(--gray-500);">Temporarily unavailable</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/ui.js"></script>
+<script src="../js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/api.js"></script>
+<script>
+  initApp({ page: 'add-doctor', title: 'Add Doctor', subtitle: 'Doctors' });
+
+  document.getElementById('joiningDate').value = new Date().toISOString().split('T')[0];
+
+  /* Parse "Mon-Sat 10:00-13:00, 17:00-20:00" into
+     [{days:"Mon-Sat",start:"10:00",end:"13:00"}, ...]. A slot with no
+     days reuses the days of the previous slot. Malformed parts are
+     skipped silently — the form never breaks on a typo. */
+  function parseAvailableHours(raw) {
+    const out = [];
+    if (!raw) return out;
+    let days = 'Mon-Sat';
+    raw.split(',').forEach(function (part) {
+      part = part.trim();
+      if (!part) return;
+      const m = part.match(/^(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:\s*-\s*(Mon|Tue|Wed|Thu|Fri|Sat|Sun))?\s+)?(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/i);
+      if (!m) return;
+      if (m[1]) days = m[2] ? (m[1] + '-' + m[2]) : m[1];
+      const start = String(m[3]).padStart(2, '0') + ':' + m[4];
+      const end = String(m[5]).padStart(2, '0') + ':' + m[6];
+      if (start >= end) return;
+      out.push({ days: days, start: start, end: end });
+    });
+    return out;
+  }
+
+  async function submitDoctor() {
+    const required = ['firstName','lastName','specialization','phone'];
+    let valid = true;
+    required.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) { el.classList.add('is-invalid'); valid = false; }
+      else el.classList.remove('is-invalid');
+    });
+    if (!valid) { showToast('Please fill in all required fields.', 'warning'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Registering…'; btn.disabled = true;
+
+    const body = {
+      first_name:       document.getElementById('firstName').value.trim(),
+      last_name:        document.getElementById('lastName').value.trim(),
+      gender:           document.getElementById('gender').value,
+      date_of_birth:    document.getElementById('dob').value,
+      specialization:   document.getElementById('specialization').value,
+      department:       document.getElementById('department').value.trim(),
+      qualification:    document.getElementById('qualification').value.trim(),
+      experience_years: parseInt(document.getElementById('experience').value)||0,
+      consultation_fee: parseFloat(document.getElementById('consultFee').value)||0,
+      availability:     document.getElementById('availability').value,
+      available_hours:  parseAvailableHours(document.getElementById('availHours').value),
+      license_number:   document.getElementById('license').value.trim(),
+      joining_date:     document.getElementById('joiningDate').value,
+      phone:            document.getElementById('phone').value.trim(),
+      email:            document.getElementById('email').value.trim(),
+    };
+
+    const res = await DoctorsAPI.create(body);
+    btn.textContent = 'Register Doctor'; btn.disabled = false;
+
+    if (res) {
+      const id = res.doctor_id || res.id || '—';
+      showToast(`Doctor registered! ID: DOC-${String(id).padStart(4,'0')}`, 'success', 'Registration Successful');
+      setTimeout(() => { window.location.href = 'appointments.html'; }, 1500);
+      document.getElementById('addDoctorForm').reset();
+      document.getElementById('joiningDate').value = new Date().toISOString().split('T')[0];
+    }
+  }
+</script>
+</body>
+</html>

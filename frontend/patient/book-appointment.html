@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment — HealthCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=8">
+  <style>
+    .pay-methods { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .pay-method { display:flex; align-items:center; gap:8px; border:1.5px solid rgba(147,197,253,.35); border-radius:10px; padding:10px 12px; cursor:pointer; font-size:13px; font-weight:600; color:#dbeafe; background:transparent; }
+    .pay-method:hover { border-color:var(--blue-400); }
+    .pay-method:has(input:checked) { border-color:var(--blue-400); background:rgba(37,99,235,.30); color:#fff; }
+    .pay-method input { accent-color:var(--blue-600); }
+    .pay-note { font-size:12px; color:rgba(219,234,254,.70); margin-top:10px; line-height:1.6; }
+    @media (max-width: 640px) { .pay-methods { grid-template-columns:repeat(2,1fr); } }
+    /* ── Light background + dark premium cards (approved demo look) ── */
+    .card { background:linear-gradient(155deg, #0d2f6b 0%, #0a2450 55%, #0e2f6e 100%); border:1px solid rgba(147,197,253,.22); color:#e6eef7; box-shadow:0 1px 2px rgba(10,25,66,.25), 0 18px 38px -14px rgba(11,47,107,.55); }
+    .card-header { border-bottom-color:rgba(255,255,255,.12); }
+    .card-header-left h3, .card h3 { color:#fff; }
+    .card-header-left p { color:rgba(219,234,254,.78); }
+    .form-label { color:#dbeafe; }
+    .form-section-title { color:rgba(219,234,254,.75); }
+  </style>
+</head>
+<body class="dash-blue">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Book Appointment</h1>
+          <p>Choose a doctor and a time that works for you</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="my-appointments.html" class="btn btn-outline btn-sm">← My Appointments</a>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:20px;">
+
+        <!-- Form Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <h3>Appointment Details</h3>
+              <p>Book karo, payment method chuno, phir confirm karke QR pao</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="bookForm" novalidate>
+              <div class="form-section">
+                <div class="form-section-title">Doctor &amp; Time</div>
+                <div class="form-grid">
+                  <div class="form-group full">
+                    <label class="form-label">Doctor <span class="required">*</span></label>
+                    <select class="form-control" id="doctorSelect" required>
+                      <option value="">Loading doctors…</option>
+                    </select>
+                    <span class="form-error">Please choose a doctor.</span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Date <span class="required">*</span></label>
+                    <input type="date" class="form-control" id="apptDate" required>
+                    <span class="form-error">Please choose a date.</span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Time <span class="required">*</span></label>
+                    <input type="time" class="form-control" id="apptTime" required>
+                    <span class="form-error">Please choose a time.</span>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label">Reason / Notes</label>
+                    <textarea class="form-control" id="notes" rows="3" placeholder="e.g. Fever since 2 days, need a general checkup…"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="form-section">
+                <div class="form-section-title">Payment Method <span class="required">*</span></div>
+                <div class="pay-methods" id="payMethods">
+                  <label class="pay-method"><input type="radio" name="payMethod" value="UPI"> UPI</label>
+                  <label class="pay-method"><input type="radio" name="payMethod" value="Card"> Card</label>
+                  <label class="pay-method"><input type="radio" name="payMethod" value="Net Banking"> Net Banking</label>
+                  <label class="pay-method"><input type="radio" name="payMethod" value="Wallet"> Wallet</label>
+                  <label class="pay-method"><input type="radio" name="payMethod" value="Insurance Cashless"> Insurance</label>
+                  <label class="pay-method"><input type="radio" name="payMethod" value="Pay at Clinic" checked> Pay at Clinic</label>
+                </div>
+                <p class="pay-note">Consultation fee ka bill ban jayega — payment clinic pe apne chosen method se hogi.</p>
+                <div id="upiPayBox" style="display:none; margin-top:14px; border:1.5px dashed var(--blue-300); border-radius:12px; padding:16px; text-align:center;">
+                  <p style="font-size:13px; font-weight:700; margin-bottom:4px;">UPI se pay karo</p>
+                  <p style="font-size:12.5px; color:rgba(219,234,254,.78); margin-bottom:12px;">Neeche QR scan karo aur <b id="upiFeeText">—</b> pay karo, phir transaction ID daalo.</p>
+                  <img data-upi-qr alt="UPI QR code" style="width:180px; height:180px; object-fit:contain; border-radius:10px; background:#fff;">
+                  <div class="form-group" style="text-align:left; margin-top:14px;">
+                    <label class="form-label">UPI Transaction ID (UTR) <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="upiTxnId" placeholder="12-digit number, e.g. 123456789012" maxlength="12" inputmode="numeric">
+                    <span class="form-error">12-digit Transaction ID daalo.</span>
+                  </div>
+                  <p style="font-size:12px; color:rgba(219,234,254,.65); margin-top:8px; line-height:1.6;">UPI se pay karna hai to pehle QR scan karo, phir 12-digit transaction ID daalo. Abhi pay nahi karna to "Pay at Clinic" chuno.</p>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="card-footer">
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('bookForm').reset()">Reset</button>
+            <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitForm()">Book Appointment</button>
+          </div>
+        </div>
+
+        <!-- Side Info -->
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <div class="card-header"><div class="card-header-left"><h3>How it works</h3></div></div>
+            <div class="card-body">
+              <ul style="font-size:12.5px; color:rgba(219,234,254,.78); line-height:1.9; padding-left:16px; list-style:disc;">
+                <li>Pick a doctor, date and time</li>
+                <li>Choose a payment method — fee ka bill ban jayega</li>
+                <li>Confirm your booking — phir QR code milega</li>
+                <li>Hospital pe QR dikhao, check-in karo</li>
+                <li>You can cancel it anytime from My Appointments</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-header-left"><h3>Your consultation fee</h3></div></div>
+            <div class="card-body" style="text-align:center; padding:24px;">
+              <div style="font-size:28px; font-weight:800; color:#93c5fd;" id="feePreview">—</div>
+              <p style="font-size:12px; color:rgba(219,234,254,.65); margin-top:6px;">Fee of the selected doctor</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/ui.js"></script>
+<script src="../js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/api.js"></script>
+<script src="../js/upi-qr.js"></script>
+<script>
+  initApp({ page: 'book-appointment', title: 'Book Appointment', subtitle: 'My Care' });
+
+  if (typeof UPI_QR_DATA_URL !== 'undefined') {
+    document.querySelectorAll('img[data-upi-qr]').forEach(im => { im.src = UPI_QR_DATA_URL; });
+  }
+
+  let myPid = null, doctors = [];
+
+  async function resolveMyPatient() {
+    const cached = sessionStorage.getItem('hms_pid');
+    if (cached) return parseInt(cached, 10);
+    const email = getMyEmail();
+    if (!email) return null;
+    const res = await PatientsAPI.byEmail(email);
+    if (res && res.patient) {
+      sessionStorage.setItem('hms_pid', String(res.patient.patient_id));
+      return res.patient.patient_id;
+    }
+    return null;
+  }
+
+  async function init() {
+    const today = new Date();
+    document.getElementById('apptDate').min =
+      today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+
+    myPid = await resolveMyPatient();
+    if (!myPid) {
+      showToast('Please complete your profile first.', 'warning');
+      setTimeout(() => { window.location.href = 'my-profile.html'; }, 900);
+      return;
+    }
+
+    const data = await DoctorsAPI.list();
+    doctors = ((data && data.doctors) || []).filter(d => d.availability === 'Available');
+    const sel = document.getElementById('doctorSelect');
+    sel.innerHTML = doctors.length
+      ? '<option value="">Select a doctor</option>' + doctors.map(d =>
+          `<option value="${d.doctor_id}">Dr. ${d.first_name} ${d.last_name} — ${d.specialization || 'General'} (${formatCurrency(d.consultation_fee)})</option>`).join('')
+      : '<option value="">No doctors available right now</option>';
+  }
+
+  document.getElementById('doctorSelect').addEventListener('change', (e) => {
+    const d = doctors.find(x => String(x.doctor_id) === e.target.value);
+    document.getElementById('feePreview').textContent = d ? formatCurrency(d.consultation_fee) : '—';
+    updateUpiBox();
+  });
+
+  function updateUpiBox() {
+    const method = (document.querySelector('input[name="payMethod"]:checked') || {}).value;
+    const d = doctors.find(x => String(x.doctor_id) === document.getElementById('doctorSelect').value);
+    const show = method === 'UPI';
+    document.getElementById('upiPayBox').style.display = show ? 'block' : 'none';
+    if (show) document.getElementById('upiFeeText').textContent = d ? formatCurrency(d.consultation_fee) : '—';
+  }
+  document.querySelectorAll('input[name="payMethod"]').forEach(r => r.addEventListener('change', updateUpiBox));
+
+  async function submitForm() {
+    const fields = ['doctorSelect', 'apptDate', 'apptTime'];
+    let valid = true;
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value) { el.classList.add('is-invalid'); valid = false; }
+      else el.classList.remove('is-invalid');
+    });
+    if (!valid) { showToast('Please fill in all required fields.', 'warning'); return; }
+    if (!myPid) { showToast('Please complete your profile first.', 'warning'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Booking…'; btn.disabled = true;
+
+    const doctor = doctors.find(x => String(x.doctor_id) === document.getElementById('doctorSelect').value);
+    const payMethod = (document.querySelector('input[name="payMethod"]:checked') || {}).value || 'Pay at Clinic';
+    const fee = doctor ? (doctor.consultation_fee || 0) : 0;
+    const txnId = payMethod === 'UPI' ? document.getElementById('upiTxnId').value.trim() : '';
+    if (payMethod === 'UPI' && !/^\d{12}$/.test(txnId)) {
+      document.getElementById('upiTxnId').classList.add('is-invalid');
+      showToast('UPI ke liye 12-digit Transaction ID (UTR) daalo.', 'warning');
+      btn.textContent = 'Book Appointment'; btn.disabled = false;
+      return;
+    }
+    document.getElementById('upiTxnId').classList.remove('is-invalid');
+    const userNotes = document.getElementById('notes').value.trim();
+    const notes = `Payment: ${payMethod} | Fee: ${formatCurrency(fee)}` + (txnId ? ` | Txn: ${txnId}` : '') + (userNotes ? `\n${userNotes}` : '');
+
+    const body = {
+      patient_id: myPid,
+      doctor_id: parseInt(document.getElementById('doctorSelect').value, 10),
+      appointment_date: document.getElementById('apptDate').value + ' ' + document.getElementById('apptTime').value,
+      status: 'Scheduled',
+      notes,
+    };
+
+    const res = await DoctorsAPI.assign(body);
+    if (res && res.assignment_id) {
+      // Consultation bill for the doctor's fee (Pending — paid at the clinic)
+      let billId = null;
+      try {
+        const billRes = await BillingAPI.createBill({
+          patient_id: myPid,
+          description: `Consultation — Dr. ${doctor ? doctor.first_name + ' ' + doctor.last_name : ''}`,
+          category: 'Consultation',
+          amount: fee,
+          status: 'Pending',
+        });
+        billId = billRes && billRes.bill_id;
+      } catch (e) { /* bill failure must not block the booking */ }
+      // UPI paid already? Record it against the bill with the transaction ID.
+      if (billId && txnId) {
+        try {
+          await BillingAPI.recordPayment({
+            bill_id: billId,
+            patient_id: myPid,
+            amount_paid: fee,
+            payment_method: 'UPI',
+            transaction_id: txnId,
+          });
+        } catch (e) { /* payment record failure must not block the booking */ }
+      }
+      showToast('Appointment booked! Confirm it to get your QR code.', 'success', 'Booked');
+      const q = `appointment-confirm.html?assignment_id=${res.assignment_id}` + (billId ? `&bill_id=${billId}` : '');
+      setTimeout(() => { window.location.href = q; }, 900);
+      return;
+    }
+    btn.textContent = 'Book Appointment'; btn.disabled = false;
+  }
+
+  init();
+</script>
+</body>
+</html>

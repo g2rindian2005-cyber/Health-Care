@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointment Confirmation — HealthCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=8">
+  <style>
+    /* ── Dark Navy Premium — Appointment Confirm (details left + big QR right) ── */
+    .ticket { max-width: 640px; margin: 0 auto; }
+    .confirm-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; max-width: 980px; margin: 0 auto; align-items: start; }
+    .card { background: linear-gradient(155deg, #0d2f6b 0%, #0a2450 55%, #0e2f6e 100%); border: 1px solid rgba(147,197,253,.22); color: #e6eef7; box-shadow: 0 1px 2px rgba(10,25,66,.25), 0 18px 38px -14px rgba(11,47,107,.55); border-radius: 20px; }
+    .card-header { border-bottom-color: rgba(255,255,255,.12); }
+    .card-header-left h3, .card h3 { color: #fff; }
+    .card-header-left p { color: rgba(219,234,254,.78); }
+    .form-label { color: #dbeafe; }
+    .ticket-head { text-align: left; padding: 24px 24px 8px; }
+    .ticket-head .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #93c5fd; }
+    .ticket-head h2 { font-size: 22px; font-weight: 800; margin: 8px 0 4px; color: #fff; }
+    .ticket-head p { font-size: 13px; color: rgba(219,234,254,.78); }
+    .ticket-rows { padding: 10px 24px 6px; }
+    .ticket-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,.15); font-size: 13.5px; }
+    .ticket-row:last-child { border-bottom: none; }
+    .ticket-row .k { color: rgba(219,234,254,.70); }
+    .ticket-row .v { font-weight: 600; text-align: right; color: #fff; }
+    .qr-card { padding: 24px 22px; text-align: center; position: sticky; top: 20px; }
+    .qr-card h3 { font-size: 18px; font-weight: 800; color: #fff; margin: 0 0 4px; }
+    .qr-card .qr-sub { font-size: 12.5px; color: rgba(219,234,254,.70); margin-bottom: 18px; }
+    .qr-wrap { text-align: center; padding: 4px 0 8px; }
+    .qr-box { display: inline-block; padding: 14px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    .qr-box img, .qr-box canvas { display: block; }
+    .qr-note { font-size: 12.5px; color: rgba(219,234,254,.70); margin-top: 14px; line-height: 1.7; }
+    .qr-fallback { text-align: left; font-size: 13px; line-height: 1.9; padding: 12px 16px; background: var(--gray-50); border-radius: 10px; white-space: pre-line; color: var(--gray-800); }
+    .qr-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+    .qr-locked { padding: 28px 10px 10px; }
+    .qr-locked .lock-badge { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; background: rgba(147,197,253,.15); border: 1.5px dashed rgba(147,197,253,.45); color: #93c5fd; }
+    .qr-locked p { font-size: 13.5px; color: rgba(219,234,254,.78); line-height: 1.8; }
+    @media (max-width: 900px) { .confirm-layout { grid-template-columns: 1fr; } .qr-card { position: static; } }
+  </style>
+</head>
+<body class="dash-blue">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Appointment Confirmation</h1>
+          <p>Confirm your booking and get your check-in QR code</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="my-appointments.html" class="btn btn-outline btn-sm">← My Appointments</a>
+        </div>
+      </div>
+
+      <!-- Loading / error -->
+      <div class="card ticket" id="loadingCard">
+        <div class="card-body" style="text-align:center; padding:36px 20px;">
+          <div class="spinner"></div>
+          <p style="font-size:13px; color:rgba(219,234,254,.78); margin-top:14px;">Loading your appointment…</p>
+        </div>
+      </div>
+
+      <div class="card ticket" id="errorCard" style="display:none;">
+        <div class="card-body" style="text-align:center; padding:36px 20px;">
+          <h3 style="margin-bottom:8px;">Appointment not found</h3>
+          <p style="font-size:13.5px; color:rgba(219,234,254,.78); margin-bottom:18px;">This booking was not found, or it is not your booking.</p>
+          <a href="my-appointments.html" class="btn btn-primary">My Appointments</a>
+        </div>
+      </div>
+
+      <!-- Confirm layout: details left + big QR right -->
+      <div id="ticketCard" style="display:none;">
+        <div class="confirm-layout">
+          <!-- LEFT: appointment details -->
+          <div class="card">
+            <div class="ticket-head">
+              <div class="eyebrow">HealthCare · Appointment</div>
+              <div id="ticketStatus" style="margin-top:10px;"></div>
+              <h2 id="ticketTitle">Appointment</h2>
+              <p id="ticketSub"></p>
+            </div>
+            <div class="ticket-rows" id="ticketRows"></div>
+
+            <!-- Confirm step (only while Scheduled) -->
+            <div id="confirmStep" style="display:none; padding: 6px 24px 20px; text-align:center;">
+              <p style="font-size:13px; color:rgba(219,234,254,.78); line-height:1.7; margin-bottom:14px;">
+                Check the details — if they are correct, confirm. Your QR code will be created as soon as you confirm.
+              </p>
+              <button class="btn btn-primary" id="confirmBtn" onclick="confirmAppointment()">Confirm Appointment</button>
+            </div>
+
+            <!-- Pay later via UPI (only when method is UPI and not paid yet) -->
+            <div id="upiPayLater" style="display:none; padding: 6px 24px 20px; text-align:center;">
+              <p style="font-size:13px; color:rgba(219,234,254,.78); line-height:1.7; margin-bottom:12px;">
+                Payment not done yet — scan the QR to pay <b id="upiLaterFee">—</b>, then enter the transaction ID.
+              </p>
+              <img data-upi-qr alt="UPI QR code" style="width:160px; height:160px; object-fit:contain; border-radius:10px; background:#fff; margin-bottom:12px;">
+              <div class="form-group" style="text-align:left;">
+                <label class="form-label">UPI Transaction ID (UTR) <span class="required">*</span></label>
+                <input type="text" class="form-control" id="upiLaterTxnId" placeholder="12-digit number, e.g. 123456789012" maxlength="12" inputmode="numeric">
+                <span class="form-error">12-digit Transaction ID daalo.</span>
+              </div>
+              <button class="btn btn-primary" id="recordPayBtn" onclick="recordUpiPayment()" style="margin-top:12px;">I Paid — Record Payment</button>
+            </div>
+
+            <div class="card-footer" style="justify-content:center;">
+              <a href="my-appointments.html" class="btn btn-primary btn-sm">My Appointments</a>
+            </div>
+          </div>
+
+          <!-- RIGHT: big check-in QR -->
+          <div class="card qr-card">
+            <h3>Your Check-in QR</h3>
+            <p class="qr-sub">Reception pe scan karwayein</p>
+
+            <!-- QR (only when Confirmed) -->
+            <div id="qrStep" style="display:none;">
+              <div class="qr-wrap">
+                <div class="qr-box" id="qrBox"></div>
+                <div id="qrFallback" style="display:none;"><div class="qr-fallback" id="qrFallbackText"></div></div>
+                <p class="qr-note">Show this QR at the hospital reception for check-in.<br>Also show the Booking ID and Token Number.</p>
+              </div>
+              <div class="qr-actions">
+                <a class="btn btn-primary btn-sm" id="joinCallBtn" href="#" title="Join the video consultation with your doctor">Join Video Call</a>
+                <button type="button" class="btn btn-outline btn-sm" id="downloadQrBtn" onclick="downloadQR()" style="display:none;">Download QR</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
+              </div>
+              <p class="qr-note">Video consultation: the doctor will join the same video room for this appointment — the call starts as soon as you press Join Video Call.</p>
+            </div>
+
+            <!-- Locked placeholder (while not yet Confirmed) -->
+            <div id="qrLocked" style="display:none;">
+              <div class="qr-locked">
+                <div class="lock-badge">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <p id="qrLockedText">Confirm karne ke baad tumhara QR code yahan ban jayega.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/ui.js"></script>
+<script src="../js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/api.js"></script>
+<script src="../js/upi-qr.js"></script>
+<script src="../js/qrcode.min.js"></script>
+<script>
+  initApp({ page: 'appointment-confirm', title: 'Appointment Confirmation', subtitle: 'My Care' });
+
+  if (typeof UPI_QR_DATA_URL !== 'undefined') {
+    document.querySelectorAll('img[data-upi-qr]').forEach(im => { im.src = UPI_QR_DATA_URL; });
+  }
+
+  let asgId = null, billId = null, asg = null, doctor = null, patient = null, qrText = '', qrFallbackText = '';
+
+  function parsePayment(notes) {
+    const out = { method: '—', fee: '—', feeNum: 0, txn: '', reason: '' };
+    if (!notes) return out;
+    const lines = String(notes).split('\n');
+    const payLine = lines.find(l => l.trim().startsWith('Payment:')) || '';
+    const m = payLine.match(/Payment:\s*([^|]+)/);
+    const f = payLine.match(/Fee:\s*([^|\n]+)/);
+    const t = payLine.match(/Txn:\s*([^|\n]+)/);
+    if (m) out.method = m[1].trim();
+    if (f) { out.fee = f[1].trim(); out.feeNum = parseFloat(out.fee.replace(/[^0-9.]/g, '')) || 0; }
+    if (t) out.txn = t[1].trim();
+    out.reason = lines.filter(l => !l.trim().startsWith('Payment:')).join('\n').trim();
+    return out;
+  }
+
+  function show(el) { document.getElementById(el).style.display = 'block'; }
+  function hide(el) { document.getElementById(el).style.display = 'none'; }
+
+  async function init() {
+    const qs = new URLSearchParams(window.location.search);
+    asgId = qs.get('assignment_id');
+    billId = qs.get('bill_id');
+    if (!asgId) { hide('loadingCard'); show('errorCard'); return; }
+
+    const res = await DoctorsAPI.assignment(asgId);
+    asg = res && res.assignment;
+    if (!asg) { hide('loadingCard'); show('errorCard'); return; }
+
+    const [dRes, pRes] = await Promise.all([
+      DoctorsAPI.get(asg.doctor_id),
+      PatientsAPI.get(asg.patient_id),
+    ]);
+    doctor = dRes && dRes.doctor;
+    patient = pRes && pRes.patient;
+
+    renderTicket();
+    hide('loadingCard');
+    show('ticketCard');
+  }
+
+  function renderTicket() {
+    const pay = parsePayment(asg.notes);
+    const docName = doctor ? `Dr. ${doctor.first_name} ${doctor.last_name}` : '—';
+    const patName = patient ? `${patient.first_name} ${patient.last_name}` : '—';
+    const dateStr = (asg.appointment_date || '').toString().slice(0, 16);
+
+    document.getElementById('ticketStatus').innerHTML = statusBadge(asg.status);
+    document.getElementById('ticketTitle').textContent = `Appointment #${asg.assignment_id}`;
+    document.getElementById('ticketSub').textContent = `${docName} · ${dateStr}`;
+
+    const rows = [
+      ['Patient', `${patName} (PID ${asg.patient_id})`],
+      ['Doctor', `${docName}${doctor && doctor.specialization ? ' — ' + doctor.specialization : ''}`],
+      ['Date & Time', dateStr || '—'],
+      ['Room', asg.room_number || '—'],
+      ['Consultation Fee', pay.fee],
+      ['Payment Method', pay.method],
+      ['Payment Status', pay.txn ? `Paid via UPI (Txn: ${pay.txn})` : 'Pending — pay at the clinic'],
+      ['Status', asg.status],
+    ];
+    if (pay.reason) rows.push(['Reason', pay.reason]);
+    document.getElementById('ticketRows').innerHTML = rows.map(([k, v]) =>
+      `<div class="ticket-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+
+    // UPI pay-later: method UPI, not paid yet, and we know the bill
+    const showUpiLater = pay.method === 'UPI' && !pay.txn && billId;
+    document.getElementById('upiPayLater').style.display = showUpiLater ? 'block' : 'none';
+    if (showUpiLater) document.getElementById('upiLaterFee').textContent = pay.fee;
+
+    // Details text (shown if the QR cannot be drawn)
+    var detailsText = [
+      'HealthCare Appointment',
+      `Booking ID: HCA-${asg.assignment_id}`,
+      `Patient: ${patName} (PID ${asg.patient_id})`,
+      `Doctor: ${docName}`,
+      `Date: ${dateStr}`,
+      `Status: ${asg.status}`,
+      `Fee: ${pay.fee} | Payment: ${pay.method}`,
+    ].join('\n');
+    // QR encodes a LINK to the public appointment card — scanning opens the card.
+    var cardParams = new URLSearchParams({
+      b: 'HCA-' + asg.assignment_id,
+      n: patName,
+      pid: String(asg.patient_id),
+      d: docName,
+      dt: dateStr,
+      s: asg.status,
+      f: pay.fee,
+      m: pay.method,
+      txn: pay.txn || ''
+    });
+    qrText = window.location.origin + '/appointment-card.html?' + cardParams.toString();
+    qrFallbackText = detailsText;
+
+    if (asg.status === 'Scheduled') {
+      show('confirmStep');
+      hide('qrStep');
+      document.getElementById('qrLockedText').textContent = 'Confirm karne ke baad tumhara QR code yahan ban jayega.';
+      show('qrLocked');
+      hide('downloadQrBtn');
+    } else if (asg.status === 'Confirmed') {
+      hide('confirmStep');
+      show('qrStep');
+      hide('qrLocked');
+      document.getElementById('joinCallBtn').href =
+        '../video-call.html?assignment_id=' + asg.assignment_id +
+        '&role=patient&doctor_name=' + encodeURIComponent(docName) +
+        '&appointment_date=' + encodeURIComponent(asg.appointment_date || '') +
+        '&patient_name=' + encodeURIComponent(patName);
+      makeQR();
+    } else {
+      hide('confirmStep');
+      hide('qrStep');
+      document.getElementById('qrLockedText').textContent = `The QR code for this appointment is not available (Status: ${asg.status}).`;
+      show('qrLocked');
+      hide('downloadQrBtn');
+    }
+  }
+
+  function makeQR() {
+    const box = document.getElementById('qrBox');
+    box.innerHTML = '';
+    hide('qrFallback');
+    let ok = false;
+    if (typeof QRCode !== 'undefined') {
+      try {
+        new QRCode(box, { text: qrText, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+        // verify the QR actually drew (canvas or img present with size)
+        const drawn = box.querySelector('canvas, img');
+        ok = !!(drawn && (drawn.width > 0 || drawn.naturalWidth > 0 || drawn.offsetWidth > 0));
+      } catch (e) {
+        ok = false;
+      }
+    }
+    if (ok) {
+      show('downloadQrBtn');
+    } else {
+      // library missing OR QR build failed — never leave an empty white box
+      hide('qrBox');
+      document.getElementById('qrFallbackText').textContent = qrFallbackText || qrText;
+      show('qrFallback');
+    }
+  }
+
+  async function confirmAppointment() {
+    const btn = document.getElementById('confirmBtn');
+    btn.textContent = 'Confirming…'; btn.disabled = true;
+    const res = await DoctorsAPI.updateAssign(asgId, { status: 'Confirmed' });
+    if (res) {
+      asg.status = 'Confirmed';
+      showToast('Appointment confirmed! Your QR code is ready.', 'success', 'Confirmed');
+      renderTicket();
+    } else {
+      btn.textContent = 'Confirm Appointment'; btn.disabled = false;
+    }
+  }
+
+  async function recordUpiPayment() {
+    const txn = document.getElementById('upiLaterTxnId').value.trim();
+    if (!/^\d{12}$/.test(txn)) {
+      document.getElementById('upiLaterTxnId').classList.add('is-invalid');
+      showToast('12-digit Transaction ID (UTR) daalo.', 'warning');
+      return;
+    }
+    document.getElementById('upiLaterTxnId').classList.remove('is-invalid');
+    const btn = document.getElementById('recordPayBtn');
+    btn.textContent = 'Recording…'; btn.disabled = true;
+    const pay = parsePayment(asg.notes);
+    const res = await BillingAPI.recordPayment({
+      bill_id: parseInt(billId, 10),
+      patient_id: asg.patient_id,
+      amount_paid: pay.feeNum,
+      payment_method: 'UPI',
+      transaction_id: txn,
+    });
+    if (res) {
+      // Persist the txn ID in the assignment notes so it shows as Paid
+      let newNotes = asg.notes || '';
+      const payLine = newNotes.split('\n').find(l => l.trim().startsWith('Payment:')) || '';
+      if (payLine && !payLine.includes('Txn:')) {
+        newNotes = newNotes.replace(payLine, payLine + ` | Txn: ${txn}`);
+        await DoctorsAPI.updateAssign(asgId, { notes: newNotes });
+        asg.notes = newNotes;
+      }
+      showToast('Payment recorded. Hospital verify karega.', 'success', 'Paid');
+      renderTicket();
+    } else {
+      btn.textContent = 'I Paid — Record Payment'; btn.disabled = false;
+    }
+  }
+
+  function downloadQR() {
+    const box = document.getElementById('qrBox');
+    const img = box.querySelector('img');
+    const canvas = box.querySelector('canvas');
+    const url = img ? img.src : (canvas ? canvas.toDataURL('image/png') : null);
+    if (!url) { showToast('QR code is not ready yet.', 'warning'); return; }
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `HealthCare-Appointment-HCA-${asgId}.png`;
+    a.click();
+  }
+
+  init();
+</script>
+</body>
+</html>

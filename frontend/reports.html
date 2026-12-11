@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — HealthCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=7">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content" id="mainContent">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in reports-print-area">
+
+            <div class="page-banner" style="background-image:url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=70')">
+        <div class="page-banner-text">
+          <h3>Reports &amp; Analytics</h3>
+          <p>Live from your hospital's records</p>
+        </div>
+      </div>
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Reports &amp; Analytics</h1>
+          <p>Aggregated live from patients, billing, diseases and doctors — no sample data.</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary btn-sm" onclick="window.print()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            Print Summary
+          </button>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="reportStats">
+        <div class="stat-card stat-blue"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="1" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-info"><div class="stat-value" id="repRevenue">—</div><div class="stat-label">Total Revenue</div><div class="stat-change up">All bills</div></div></div>
+        <div class="stat-card stat-teal"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-info"><div class="stat-value" id="repPatients">—</div><div class="stat-label">Total Patients</div><div class="stat-change up">Registered</div></div></div>
+        <div class="stat-card stat-red"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div><div class="stat-info"><div class="stat-value" id="repDues">—</div><div class="stat-label">Pending Dues</div><div class="stat-change down">Outstanding</div></div></div>
+        <div class="stat-card stat-purple"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></div><div class="stat-info"><div class="stat-value" id="repActive">—</div><div class="stat-label">Active Treatments</div><div class="stat-change up">Under care</div></div></div>
+      </div>
+
+      <div class="reports-grid">
+        <div class="card"><div class="card-header"><div class="card-header-left"><h3>Revenue by Month</h3><p>Last 6 months, from bill dates</p></div></div><div class="card-body"><div class="chart-container" style="height:240px;"><canvas id="revMonthChart"></canvas></div></div></div>
+        <div class="card"><div class="card-header"><div class="card-header-left"><h3>Bills by Status</h3><p>Paid, partial and pending invoices</p></div></div><div class="card-body"><div class="chart-container" style="height:240px;"><canvas id="billsStatusChart"></canvas></div></div></div>
+        <div class="card"><div class="card-header"><div class="card-header-left"><h3>Diseases by Severity</h3><p>Current disease records</p></div></div><div class="card-body"><div class="chart-container" style="height:240px;"><canvas id="severityChart"></canvas></div></div></div>
+        <div class="card"><div class="card-header"><div class="card-header-left"><h3>Doctors by Availability</h3><p>Current staff availability</p></div></div><div class="card-body"><div class="chart-container" style="height:240px;"><canvas id="doctorAvailChart"></canvas></div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-header-left"><h3>Summary</h3><p>Printable overview — use Print Summary above to save as PDF</p></div></div>
+        <div class="table-responsive">
+          <table class="summary-table">
+            <tbody id="summaryTable"><tr><td colspan="2"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/api.js"></script>
+<script>
+  initApp({ page: 'reports', title: 'Reports', subtitle: 'Reports & Analytics' });
+  Chart.defaults.font.family = 'Inter';
+  Chart.defaults.color = '#6b7280';
+
+  const doughnutOpts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } } };
+
+  (async () => {
+    const [patients, bills, dues, diseases, doctors, payments] = await Promise.all([
+      PatientsAPI.list(), BillingAPI.listBills(), BillingAPI.dues(),
+      DiseasesAPI.list(), DoctorsAPI.list(), BillingAPI.listPayments(),
+    ]);
+    const billList = bills?.bills || [];
+    const diseaseList = diseases?.diseases || [];
+    const doctorList = doctors?.doctors || [];
+
+    const totalRev = billList.reduce((s, b) => s + Number(b.net_amount || 0), 0);
+    const dueAmt = (dues?.dues || []).reduce((s, d) => s + Number(d.due_amount || 0), 0);
+    const active = diseaseList.filter(d => d.status !== 'Recovered').length;
+    document.getElementById('repRevenue').textContent = formatCurrency(totalRev);
+    document.getElementById('repPatients').textContent = patients?.count ?? (patients?.patients || []).length;
+    document.getElementById('repDues').textContent = formatCurrency(dueAmt);
+    document.getElementById('repActive').textContent = active;
+
+    /* Revenue by month — last 6 months */
+    const now = new Date(); const buckets = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      buckets.push({ key: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), label: d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }), total: 0 });
+    }
+    billList.forEach(b => { if (!b.bill_date) return; const bk = buckets.find(x => x.key === String(b.bill_date).slice(0, 7)); if (bk) bk.total += Number(b.net_amount || 0); });
+    new Chart(document.getElementById('revMonthChart'), { type: 'bar', data: { labels: buckets.map(b => b.label), datasets: [{ label: 'Revenue (₹)', data: buckets.map(b => b.total), backgroundColor: 'rgba(37,99,235,0.15)', borderColor: '#2563eb', borderWidth: 2, borderRadius: 6, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ₹' + Number(ctx.raw).toLocaleString('en-IN') } } }, scales: { x: { grid: { display: false }, border: { display: false }, ticks: { color: '#94a3b8' } }, y: { grid: { color: 'rgba(255,255,255,.08)' }, border: { display: false }, ticks: { color: '#94a3b8', callback: v => '₹' + (v / 1000) + 'k' } } } } });
+
+    /* Bills by status */
+    const byStatus = s => billList.filter(b => b.status === s).length;
+    new Chart(document.getElementById('billsStatusChart'), { type: 'doughnut', data: { labels: ['Paid', 'Partial', 'Pending'], datasets: [{ data: [byStatus('Paid'), byStatus('Partial'), byStatus('Pending')], backgroundColor: ['#059669', '#d97706', '#dc2626'], borderWidth: 2, borderColor: '#101d42' }] }, options: doughnutOpts });
+
+    /* Diseases by severity */
+    const sevs = ['Mild', 'Moderate', 'Severe', 'Critical'];
+    new Chart(document.getElementById('severityChart'), { type: 'doughnut', data: { labels: sevs, datasets: [{ data: sevs.map(s => diseaseList.filter(d => d.severity === s).length), backgroundColor: ['#0d9488', '#d97706', '#dc2626', '#7c3aed'], borderWidth: 2, borderColor: '#101d42' }] }, options: doughnutOpts });
+
+    /* Doctors by availability */
+    const avails = ['Available', 'Busy', 'On Leave'];
+    new Chart(document.getElementById('doctorAvailChart'), { type: 'doughnut', data: { labels: avails, datasets: [{ data: avails.map(a => doctorList.filter(d => d.availability === a).length), backgroundColor: ['#059669', '#d97706', '#6b7280'], borderWidth: 2, borderColor: '#101d42' }] }, options: doughnutOpts });
+
+    /* Printable summary table */
+    const collected = (payments?.payments || []).reduce((s, p) => s + Number(p.amount_paid || 0), 0);
+    const rows = [
+      ['Total patients', document.getElementById('repPatients').textContent],
+      ['Total doctors', doctors?.count ?? doctorList.length],
+      ['Total bills', billList.length],
+      ['Bills — Paid / Partial / Pending', byStatus('Paid') + ' / ' + byStatus('Partial') + ' / ' + byStatus('Pending')],
+      ['Total revenue (billed)', formatCurrency(totalRev)],
+      ['Payments collected', formatCurrency(collected)],
+      ['Pending dues', formatCurrency(dueAmt)],
+      ['Disease records', diseaseList.length],
+      ['Active treatments', active],
+      ['Doctors available', doctorList.filter(d => d.availability === 'Available').length],
+      ['Report generated', new Date().toLocaleString('en-IN')],
+    ];
+    document.getElementById('summaryTable').innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+  })();
+</script>
+</body>
+</html>

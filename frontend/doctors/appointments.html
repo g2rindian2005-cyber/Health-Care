@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctors & Appointments — HealthCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=7">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Doctors & Appointments</h1>
+          <p>Manage medical staff, schedules, and patient appointments</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="add-doctor.html" class="btn btn-outline btn-sm">+ Add Doctor</a>
+          <a href="assign-doctor.html" class="btn btn-primary btn-sm">+ Schedule Appointment</a>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:20px;">
+        <div class="stat-card stat-blue"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/></svg></div><div class="stat-info"><div class="stat-value" id="totalDoctors">—</div><div class="stat-label">Total Doctors</div></div></div>
+        <div class="stat-card stat-green"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div><div class="stat-info"><div class="stat-value" id="availDoctors">—</div><div class="stat-label">Available Today</div></div></div>
+        <div class="stat-card stat-amber"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div><div class="stat-info"><div class="stat-value" id="totalAppts">—</div><div class="stat-label">Appointments</div></div></div>
+        <div class="stat-card stat-teal"><div class="stat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></div><div class="stat-info"><div class="stat-value" id="activeAppts">—</div><div class="stat-label">Active</div></div></div>
+      </div>
+
+      <div class="grid-2 mb-24">
+
+        <!-- Doctors Grid -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left"><h3>Medical Staff</h3><p>All registered doctors</p></div>
+            <div class="table-search" style="width:180px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" id="doctorSearch" placeholder="Search doctors…" style="font-size:12.5px;">
+            </div>
+          </div>
+          <div style="padding:0 4px 8px;" id="doctorCards">
+            <div class="spinner"></div>
+          </div>
+          <div class="pagination" id="docPagination"></div>
+        </div>
+
+        <!-- Appointment Schedule -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left"><h3>Schedule Overview</h3><p>Upcoming appointments</p></div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Patient</th><th>Doctor</th><th>Date/Time</th><th>Status</th></tr></thead>
+              <tbody id="scheduleTable"><tr><td colspan="4"><div class="spinner"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Assignments Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-left"><h3>All Assignments</h3><p>Complete doctor-patient assignment history</p></div>
+          <div class="d-flex gap-8">
+            <select class="form-control" id="assignStatusFilter" style="width:auto;padding:7px 12px;">
+              <option value="">All Statuses</option>
+              <option>Active</option><option>Scheduled</option><option>Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Patient</th><th>Doctor</th><th>Specialization</th>
+                <th>Disease</th><th>Room</th><th>Appointment</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="assignTable"><tr><td colspan="9"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="assignPagination"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/ui.js"></script>
+<script src="../js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/api.js"></script>
+<script>
+  initApp({ page: 'appointments', title: 'Doctors & Appointments', subtitle: 'Doctors' });
+
+  let allDoctors = [], allAssignments = [];
+  let docPage = 1, assignPage = 1;
+  const perPage = 6, assignPerPage = 8;
+
+  async function init() {
+    const [dd, ad] = await Promise.all([DoctorsAPI.list(), DoctorsAPI.listAssignments()]);
+    allDoctors     = dd?.doctors     || [];
+    allAssignments = ad?.assignments || [];
+
+    document.getElementById('totalDoctors').textContent = allDoctors.length;
+    document.getElementById('availDoctors').textContent = allDoctors.filter(d => d.availability==='Available').length;
+    document.getElementById('totalAppts').textContent   = allAssignments.length;
+    document.getElementById('activeAppts').textContent  = allAssignments.filter(a => a.status==='Active').length;
+
+    renderDoctors();
+    renderSchedule();
+    renderAssignments();
+  }
+
+  function getFilteredDoctors() {
+    const q = (document.getElementById('doctorSearch').value||'').toLowerCase();
+    return allDoctors.filter(d => !q || (`${d.first_name} ${d.last_name}`).toLowerCase().includes(q) || (d.specialization||'').toLowerCase().includes(q));
+  }
+
+  function renderDoctors() {
+    const f = getFilteredDoctors();
+    const page = f.slice((docPage-1)*perPage, docPage*perPage);
+    document.getElementById('doctorCards').innerHTML = page.length
+      ? page.map(d => `
+        <div style="display:flex; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--gray-100);">
+          <div class="patient-avatar" style="width:42px; height:42px; flex-shrink:0;">${initials(d.first_name+' '+d.last_name)}</div>
+          <div style="flex:1; min-width:0;">
+            <div class="fw-600" style="font-size:13.5px;">${d.first_name} ${d.last_name}</div>
+            <div style="font-size:12px; color:var(--gray-500);">${d.specialization}</div>
+            <div style="font-size:11.5px; color:var(--gray-400);">${d.department||'General'} · DOC-${String(d.doctor_id).padStart(4,'0')}</div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            ${statusBadge(d.availability)}
+            <div style="font-size:12px; color:var(--gray-400); margin-top:4px;">${formatCurrency(d.consultation_fee)}</div>
+          </div>
+        </div>`).join('')
+      : `<div class="empty-state" style="padding:32px;"><p>No doctors found</p></div>`;
+    buildPagination(document.getElementById('docPagination'), f.length, docPage, perPage, p => { docPage=p; renderDoctors(); });
+  }
+
+  function renderSchedule() {
+    const upcoming = allAssignments
+      .filter(a => a.status !== 'Completed')
+      .sort((a,b) => new Date(a.appointment_date) - new Date(b.appointment_date))
+      .slice(0, 8);
+    document.getElementById('scheduleTable').innerHTML = upcoming.length
+      ? upcoming.map(a => `
+        <tr>
+          <td><div class="patient-cell"><div class="patient-avatar" style="width:26px;height:26px;font-size:9px;">${initials(a.patient_name||'')}</div><span style="font-size:13px;">${a.patient_name||'—'}</span></div></td>
+          <td style="font-size:13px;">${a.doctor_name||'—'}</td>
+          <td style="font-size:12.5px; color:var(--gray-500);">${(a.appointment_date||'').toString().slice(0,16)}</td>
+          <td>${statusBadge(a.status)}</td>
+        </tr>`).join('')
+      : `<tr><td colspan="4"><div class="empty-state" style="padding:24px;"><p>No upcoming appointments</p></div></td></tr>`;
+  }
+
+  function getFilteredAssign() {
+    const s = document.getElementById('assignStatusFilter').value;
+    return allAssignments.filter(a => !s || a.status === s);
+  }
+
+  function renderAssignments() {
+    const f = getFilteredAssign();
+    const page = f.slice((assignPage-1)*assignPerPage, assignPage*assignPerPage);
+    document.getElementById('assignTable').innerHTML = page.length
+      ? page.map(a => `
+        <tr>
+          <td class="fw-600">#${a.assignment_id}</td>
+          <td><div class="patient-cell"><div class="patient-avatar" style="width:26px;height:26px;font-size:9px;">${initials(a.patient_name||'')}</div><span>${a.patient_name||'—'}</span></div></td>
+          <td class="fw-600">${a.doctor_name||'—'}</td>
+          <td class="text-muted">${a.specialization||'—'}</td>
+          <td>${a.disease_name||'—'}</td>
+          <td><span class="badge badge-gray">${a.room_number||'—'}</span></td>
+          <td class="text-muted">${(a.appointment_date||'').toString().slice(0,16)}</td>
+          <td>${statusBadge(a.status)}</td>
+          <td>
+            ${(a.status === 'Confirmed' || a.status === 'Scheduled') ? `
+            <a class="btn btn-primary btn-sm" style="white-space:nowrap; margin-right:6px;" href="../video-call.html?assignment_id=${a.assignment_id}&role=doctor&doctor_name=${encodeURIComponent(a.doctor_name || '')}&appointment_date=${encodeURIComponent(a.appointment_date || '')}" title="Join video consultation — you receive the patient's call">Video Call</a>` : ''}
+            <button class="btn-icon btn-icon-danger" onclick="deleteAssign(${a.assignment_id})" title="Cancel">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </td>
+        </tr>`).join('')
+      : `<tr><td colspan="9"><div class="empty-state"><h4>No assignments found</h4></div></td></tr>`;
+    buildPagination(document.getElementById('assignPagination'), f.length, assignPage, assignPerPage, p => { assignPage=p; renderAssignments(); });
+  }
+
+  document.getElementById('doctorSearch').addEventListener('input', () => { docPage=1; renderDoctors(); });
+  document.getElementById('assignStatusFilter').addEventListener('change', () => { assignPage=1; renderAssignments(); });
+
+  async function deleteAssign(id) {
+    const ok = await confirmDialog({ title:'Cancel Assignment?', message:'This will remove the doctor-patient assignment.', confirmText:'Cancel Assignment' });
+    if (!ok) return;
+    const res = await DoctorsAPI.removeAssign(id);
+    if (res !== null) { showToast('Assignment cancelled.', 'success'); await init(); }
+  }
+
+  init();
+</script>
+</body>
+</html>

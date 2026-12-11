@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — HealthCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=8">
+  <style>
+    /* ---------- My Profile — Midnight Navy (whole-project theme) ---------- */
+    body.profile-final { background: #0a1128; }
+    body.profile-final .page-content { background: transparent; }
+    /* Cover banner + profile bar */
+    .pf-cover { height: 150px; border-radius: 20px 20px 0 0; background: linear-gradient(120deg, #0d2f6b 0%, #0a2450 55%, #0e2f6e 100%); }
+    .pf-profile-bar { background: #101d42; border: 1px solid rgba(255,255,255,.08); border-top: none; border-radius: 0 0 20px 20px; padding: 0 28px 22px; display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); margin-bottom: 16px; }
+    .pf-avatar { width: 112px; height: 112px; border-radius: 50%; flex: 0 0 112px; margin-top: -56px; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border: 4px solid #101d42; box-shadow: 0 8px 24px rgba(29, 78, 216, .35); }
+    .pf-identity h2 { font-size: 26px; font-weight: 800; color: #f1f5f9; margin: 0 0 3px; letter-spacing: -.2px; }
+    .pf-email { color: #94a3b8; font-size: 13.5px; }
+    .pf-pid { display: inline-block; margin-top: 9px; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #93c5fd; background: rgba(59,130,246,.20); border-radius: 999px; padding: 5px 12px; }
+    .pf-ring-wrap { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .pf-ring { position: relative; width: 92px; height: 92px; flex: 0 0 92px; }
+    .pf-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .pf-ring-center b { font-size: 20px; font-weight: 800; color: #60a5fa; line-height: 1.1; }
+    .pf-ring-center span { font-size: 9.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #94a3b8; }
+    .pf-ring-side { text-align: left; }
+    .pf-ring-side .t { font-size: 13px; font-weight: 700; color: #f1f5f9; }
+    .pf-ring-side .s { font-size: 12px; color: #94a3b8; margin-top: 2px; line-height: 1.5; }
+    .pf-complete-btn { margin-top: 8px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border: none; font-weight: 700; font-size: 12.5px; border-radius: 10px; padding: 9px 14px; cursor: pointer; box-shadow: 0 6px 16px rgba(37, 99, 235, .30); }
+    .pf-complete-btn:hover { filter: brightness(1.06); }
+    /* Stat cards */
+    .pf-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .pf-stat { background: #101d42; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 16px 18px; box-shadow: 0 4px 16px rgba(0, 0, 0, .30); }
+    .pf-stat .k { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px; }
+    .pf-stat .v { font-size: 19px; font-weight: 800; color: #f1f5f9; }
+    .pf-stat .v.blue { color: #60a5fa; }
+    /* Grid + cards */
+    .pf-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; align-items: start; }
+    .pf-card { background: #101d42; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; box-shadow: 0 6px 24px rgba(0, 0, 0, .30); overflow: hidden; }
+    .pf-card-head { padding: 18px 22px 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .pf-card-head h3 { font-size: 17px; font-weight: 800; color: #f1f5f9; margin: 0; }
+    .pf-card-head p { margin: 3px 0 0; font-size: 12.5px; color: #94a3b8; }
+    .pf-card-body { padding: 14px 22px 20px; }
+    .pf-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pf-field { background: #0d1b3e; border: 1px solid rgba(255,255,255,.06); border-radius: 12px; padding: 12px 14px; }
+    .pf-field .k { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #94a3b8; margin-bottom: 4px; }
+    .pf-field .v { font-size: 14.5px; font-weight: 700; color: #f1f5f9; word-break: break-word; }
+    .pf-sec { margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(255,255,255,.12); }
+    .pf-sec-title { font-size: 11.5px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #60a5fa; margin-bottom: 6px; }
+    .pf-input-field label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #94a3b8; margin: 12px 0 6px; }
+    .pf-input-field input, .pf-input-field select { width: 100%; border: 1.5px solid rgba(255,255,255,.12); border-radius: 12px; padding: 11px 13px; font-size: 14.5px; font-weight: 600; color: #f1f5f9; background: #0d1b3e; outline: none; }
+    .pf-input-field input:focus, .pf-input-field select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .25); }
+    .pf-input-field input.is-invalid, .pf-input-field select.is-invalid { border-color: #dc2626; }
+    .pf-input-field .form-error { display: none; color: #dc2626; font-size: 12px; margin-top: 5px; }
+    .pf-input-field input.is-invalid + .form-error, .pf-input-field select.is-invalid + .form-error { display: block; }
+    .pf-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .pf-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border: none; font-weight: 800; letter-spacing: .3px; border-radius: 12px; padding: 12px 22px; cursor: pointer; box-shadow: 0 8px 20px rgba(37, 99, 235, .30); }
+    .btn-blue:hover { filter: brightness(1.06); }
+    .btn-blue:disabled { opacity: .6; cursor: not-allowed; }
+    .pf-side { display: flex; flex-direction: column; gap: 16px; }
+    .pf-note { font-size: 13px; color: #cbd5e1; line-height: 1.85; }
+    .pf-note b { color: #f1f5f9; }
+    .pf-chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .pf-chip { font-size: 12px; font-weight: 700; color: #93c5fd; background: rgba(59,130,246,.16); border: 1px solid rgba(59,130,246,.30); border-radius: 999px; padding: 6px 11px; }
+    .pf-link { display: inline-block; margin-top: 12px; border: 1.5px solid #3b82f6; color: #60a5fa; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; text-decoration: none; }
+    .pf-link:hover { background: rgba(59,130,246,.12); }
+    .pf-next b { display: block; font-size: 15px; font-weight: 800; color: #f1f5f9; }
+    .pf-next span { display: block; font-size: 13px; color: #94a3b8; margin-top: 3px; }
+    .pf-next .pf-chip { display: inline-block; margin-top: 8px; }
+    @media (max-width: 900px) { .pf-grid { grid-template-columns: 1fr; } .pf-stats { grid-template-columns: 1fr 1fr; } .pf-ring-wrap { margin-left: 0; } .pf-fields { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="profile-final">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in">
+
+      <!-- Existing profile -->
+      <div id="profileWrap" style="display:none;">
+        <div class="pf-cover"></div>
+        <div class="pf-profile-bar">
+          <div class="pf-avatar" id="avatarInitial">G</div>
+          <div class="pf-identity">
+            <h2 id="heroName">—</h2>
+            <div class="pf-email" id="heroEmail">—</div>
+            <span class="pf-pid" id="pidBadge">PID-????</span>
+          </div>
+          <div class="pf-ring-wrap">
+            <div class="pf-ring">
+              <svg width="92" height="92" viewBox="0 0 92 92">
+                <circle cx="46" cy="46" r="40" fill="none" stroke="#22315c" stroke-width="8"/>
+                <circle id="ringArc" cx="46" cy="46" r="40" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" transform="rotate(-90 46 46)"/>
+              </svg>
+              <div class="pf-ring-center"><b id="ringPct">—</b><span>Complete</span></div>
+            </div>
+            <div class="pf-ring-side">
+              <div class="t">Profile Complete</div>
+              <div class="s" id="ringSub">Fill in your details to reach 100%.</div>
+              <button type="button" class="pf-complete-btn" id="completeBtn" onclick="completeProfile()">Complete Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pf-stats">
+          <div class="pf-stat"><span class="k">Blood Group</span><span class="v blue" id="statBlood">—</span></div>
+          <div class="pf-stat"><span class="k">Gender</span><span class="v" id="statGender">—</span></div>
+          <div class="pf-stat"><span class="k">Date of Birth</span><span class="v" id="statDob">—</span></div>
+          <div class="pf-stat"><span class="k">Member Since</span><span class="v" id="statSince">—</span></div>
+        </div>
+
+        <div class="pf-grid">
+          <div class="pf-card">
+            <div class="pf-card-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+              <div><h3>Patient Details</h3><p>Linked to your login email</p></div>
+              <button type="button" class="btn-blue" style="padding:9px 16px; font-size:13px; white-space:nowrap;" onclick="editProfile()">Edit Profile</button>
+            </div>
+            <div class="pf-card-body">
+              <div class="pf-fields">
+                <div class="pf-field"><span class="k">Full Name</span><span class="v" id="viewName">—</span></div>
+                <div class="pf-field"><span class="k">Email</span><span class="v" id="viewEmail">—</span></div>
+                <div class="pf-field"><span class="k">Phone</span><span class="v" id="viewPhone">—</span></div>
+                <div class="pf-field"><span class="k">Date of Birth</span><span class="v" id="viewDob">—</span></div>
+                <div class="pf-field"><span class="k">Gender</span><span class="v" id="viewGender">—</span></div>
+                <div class="pf-field"><span class="k">Blood Group</span><span class="v" id="viewBlood">—</span></div>
+                <div class="pf-field"><span class="k">Address</span><span class="v" id="viewAddress">—</span></div>
+                <div class="pf-field"><span class="k">Emergency Contact</span><span class="v" id="viewEmergency">—</span></div>
+                <div class="pf-field"><span class="k">Insurance Number</span><span class="v" id="viewInsurance">—</span></div>
+                <div class="pf-field"><span class="k">Registered On</span><span class="v" id="viewReg">—</span></div>
+              </div>
+
+              <div class="pf-sec" id="editSection">
+                <div class="pf-sec-title">Edit Profile</div>
+                <div class="pf-2col">
+                  <div class="pf-input-field">
+                    <label>First Name *</label>
+                    <input type="text" id="editFirstName" required>
+                    <span class="form-error">First name is required.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Last Name *</label>
+                    <input type="text" id="editLastName" required>
+                    <span class="form-error">Last name is required.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Date of Birth *</label>
+                    <input type="date" id="editDob" required>
+                    <span class="form-error">Date of birth is required.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Gender *</label>
+                    <select id="editGender" required>
+                      <option value="">Select gender</option>
+                      <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                    <span class="form-error">Please select a gender.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Blood Group</label>
+                    <select id="editBloodGroup">
+                      <option value="">Select blood group</option>
+                      <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                      <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                    </select>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="editPhone" required>
+                    <span class="form-error">Valid phone number is required.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Emergency Contact</label>
+                    <input type="tel" id="editEmergency" placeholder="e.g. 9876543210">
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Insurance Number</label>
+                    <input type="text" id="editInsurance" placeholder="Policy / card number">
+                  </div>
+                </div>
+                <div class="pf-input-field">
+                  <label>Address</label>
+                  <input type="text" id="editAddress" placeholder="Street address">
+                </div>
+                <p class="pf-note" style="margin-top:10px;">Email cannot be changed here — it is your login email.</p>
+                <div class="pf-actions">
+                  <button type="button" class="btn-blue" id="saveBtn" onclick="saveProfile()">Save Changes</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pf-side">
+            <div class="pf-card">
+              <div class="pf-card-head"><h3>Your Account</h3></div>
+              <div class="pf-card-body">
+                <p class="pf-note">Signed in as <b id="accountEmail">—</b><br>Role: <b>Patient</b><br>Only you can see this record. Hospital staff see it when they treat you.</p>
+                <a href="my-appointments.html" class="pf-link">View My Appointments →</a>
+              </div>
+            </div>
+            <div class="pf-card">
+              <div class="pf-card-head"><h3>Next Appointment</h3></div>
+              <div class="pf-card-body" id="nextAppt">
+                <p class="pf-note">Loading…</p>
+              </div>
+            </div>
+            <div class="pf-card">
+              <div class="pf-card-head"><h3>At a Glance</h3><p>Your care, in one place</p></div>
+              <div class="pf-card-body">
+                <div class="pf-chip-row">
+                  <span class="pf-chip" id="chipBlood">Blood: —</span>
+                  <span class="pf-chip" id="chipGender">—</span>
+                  <span class="pf-chip">Patient</span>
+                </div>
+                <p class="pf-note" style="margin-top:14px;">Keep your phone number updated so the hospital can reach you for appointment reminders.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No profile yet: create it -->
+      <div id="createWrap" style="display:none;">
+        <div class="pf-cover"></div>
+        <div class="pf-profile-bar">
+          <div class="pf-avatar">✦</div>
+          <div class="pf-identity">
+            <h2>Complete Your Profile</h2>
+            <div class="pf-email">One-time setup — your patient record is created from these details</div>
+          </div>
+        </div>
+        <div class="pf-grid">
+          <div class="pf-card">
+            <div class="pf-card-head"><h3>Personal Details</h3><p>Fill in once — this becomes your patient record</p></div>
+            <div class="pf-card-body">
+              <form id="createForm" novalidate>
+                <div class="pf-2col">
+                  <div class="pf-input-field">
+                    <label>First Name *</label>
+                    <input type="text" id="firstName" required>
+                    <span class="form-error">First name is required.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Last Name *</label>
+                    <input type="text" id="lastName" required>
+                    <span class="form-error">Last name is required.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Date of Birth *</label>
+                    <input type="date" id="dob" required>
+                    <span class="form-error">Date of birth is required.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Gender *</label>
+                    <select id="gender" required>
+                      <option value="">Select gender</option>
+                      <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                    <span class="form-error">Please select a gender.</span>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Blood Group</label>
+                    <select id="bloodGroup">
+                      <option value="">Select blood group</option>
+                      <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                      <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                    </select>
+                  </div>
+                  <div class="pf-input-field">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="phone" placeholder="e.g. 9876543210" required>
+                    <span class="form-error">Valid phone number is required.</span>
+                  </div>
+                </div>
+                <div class="pf-input-field">
+                  <label>Email Address</label>
+                  <input type="email" id="email" disabled>
+                </div>
+              </form>
+            </div>
+            <div class="pf-card-body" style="border-top:1px solid rgba(255,255,255,.08); background:#0d1b3e; border-radius:0 0 18px 18px; display:flex; justify-content:flex-end;">
+              <button type="button" class="btn-blue" id="createBtn" onclick="createProfile()">Create My Profile</button>
+            </div>
+          </div>
+
+          <div class="pf-side">
+            <div class="pf-card">
+              <div class="pf-card-head"><h3>Why is this needed?</h3></div>
+              <div class="pf-card-body">
+                <p class="pf-note">Appointments are booked against a patient record. Your login email links your account to that record, so your bookings stay yours.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/ui.js"></script>
+<script src="../js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/api.js"></script>
+<script>
+  initApp({ page: 'my-profile', title: 'My Profile', subtitle: 'My Care' });
+
+  let myPatient = null;
+
+  function updateCompleteness() {
+    if (!myPatient) return;
+    const fields = ['first_name', 'last_name', 'email', 'date_of_birth', 'gender', 'phone', 'address', 'blood_group'];
+    const filled = fields.filter(f => myPatient[f] && String(myPatient[f]).trim()).length;
+    const pct = Math.round((filled / fields.length) * 100);
+    document.getElementById('ringPct').textContent = pct + '%';
+    document.getElementById('ringArc').style.strokeDashoffset = (251.3 * (1 - pct / 100)).toFixed(1);
+    const missing = fields.length - filled;
+    document.getElementById('ringSub').textContent = pct === 100
+      ? 'Your profile is fully complete.'
+      : (missing === 1 ? '1 detail missing — add it to reach 100%.' : missing + ' details missing — add them to reach 100%.');
+    document.getElementById('completeBtn').style.display = pct === 100 ? 'none' : 'inline-block';
+  }
+
+  function completeProfile() {
+    document.getElementById('editSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('editFirstName').focus();
+  }
+
+  async function loadNextAppointment(pid) {
+    const box = document.getElementById('nextAppt');
+    try {
+      const data = await DoctorsAPI.forPatient(pid);
+      const list = (data && data.assignments) || [];
+      const now = new Date();
+      const upcoming = list
+        .filter(a => (a.status === 'Scheduled' || a.status === 'Confirmed') && a.appointment_date && new Date(a.appointment_date) >= now)
+        .sort((a, b) => new Date(a.appointment_date) - new Date(b.appointment_date))[0];
+      if (upcoming) {
+        const doc = upcoming.doctor_name ? `Dr. ${upcoming.doctor_name}` : 'Doctor';
+        const dt = String(upcoming.appointment_date).slice(0, 16);
+        box.innerHTML = `<div class="pf-next"><b>${doc}</b><span>${dt}</span><span class="pf-chip">${upcoming.status}</span></div><a href="appointment-confirm.html?assignment_id=${upcoming.assignment_id}" class="pf-link">View Appointment →</a>`;
+      } else {
+        box.innerHTML = `<p class="pf-note">No upcoming appointment.</p><a href="book-appointment.html" class="pf-link">Book Appointment →</a>`;
+      }
+    } catch (e) {
+      box.innerHTML = `<p class="pf-note">Could not load appointments.</p><a href="my-appointments.html" class="pf-link">My Appointments →</a>`;
+    }
+  }
+
+  async function init() {
+    const email = getMyEmail();
+    document.getElementById('accountEmail').textContent = email || '—';
+    if (!email) { showToast('Could not read your account email. Please sign in again.', 'error'); return; }
+
+    const res = await PatientsAPI.byEmail(email);
+    if (res && res.patient) {
+      myPatient = res.patient;
+      sessionStorage.setItem('hms_pid', String(myPatient.patient_id));
+      document.getElementById('pidBadge').textContent = 'PID-' + String(myPatient.patient_id).padStart(4, '0');
+      const fullName = ((myPatient.first_name || '') + ' ' + (myPatient.last_name || '')).trim() || '—';
+      document.getElementById('viewName').textContent = fullName;
+      document.getElementById('viewEmail').textContent = myPatient.email || email;
+      document.getElementById('viewPhone').textContent = myPatient.phone || '—';
+      document.getElementById('viewDob').textContent = myPatient.date_of_birth || '—';
+      document.getElementById('viewGender').textContent = myPatient.gender || '—';
+      document.getElementById('viewBlood').textContent = myPatient.blood_group || '—';
+      document.getElementById('viewAddress').textContent = myPatient.address || '—';
+      document.getElementById('viewEmergency').textContent = myPatient.emergency_contact || '—';
+      document.getElementById('viewInsurance').textContent = myPatient.insurance_number || '—';
+      document.getElementById('viewReg').textContent = (myPatient.registration_date || '').toString().slice(0, 10) || '—';
+      document.getElementById('editFirstName').value = myPatient.first_name || '';
+      document.getElementById('editLastName').value = myPatient.last_name || '';
+      document.getElementById('editDob').value = (myPatient.date_of_birth || '').toString().slice(0, 10);
+      document.getElementById('editGender').value = myPatient.gender || '';
+      document.getElementById('editBloodGroup').value = myPatient.blood_group || '';
+      document.getElementById('editPhone').value = myPatient.phone || '';
+      document.getElementById('editAddress').value = myPatient.address || '';
+      document.getElementById('editEmergency').value = myPatient.emergency_contact || '';
+      document.getElementById('editInsurance').value = myPatient.insurance_number || '';
+      // Hero + stat cards + ring
+      document.getElementById('heroName').textContent = fullName;
+      document.getElementById('heroEmail').textContent = myPatient.email || email;
+      document.getElementById('avatarInitial').textContent = (fullName || 'G').trim().charAt(0).toUpperCase();
+      document.getElementById('statBlood').textContent = myPatient.blood_group || '—';
+      document.getElementById('statGender').textContent = myPatient.gender || '—';
+      document.getElementById('statDob').textContent = myPatient.date_of_birth || '—';
+      document.getElementById('statSince').textContent = (myPatient.registration_date || '').toString().slice(0, 10) || '—';
+      document.getElementById('chipBlood').textContent = 'Blood: ' + (myPatient.blood_group || '—');
+      document.getElementById('chipGender').textContent = myPatient.gender || '—';
+      updateCompleteness();
+      document.getElementById('profileWrap').style.display = 'block';
+      loadNextAppointment(myPatient.patient_id);
+    } else {
+      // Prefill from the account name/email; the patient record is created on submit.
+      const name = (localStorage.getItem('hms_user') || sessionStorage.getItem('hms_user') || '').trim();
+      const parts = name.split(/\s+/).filter(Boolean);
+      document.getElementById('firstName').value = parts[0] || '';
+      document.getElementById('lastName').value = parts.slice(1).join(' ') || '';
+      document.getElementById('email').value = email;
+      document.getElementById('createWrap').style.display = 'block';
+    }
+  }
+
+  async function saveProfile() {
+    const firstName = document.getElementById('editFirstName').value.trim();
+    const lastName = document.getElementById('editLastName').value.trim();
+    const dob = document.getElementById('editDob').value;
+    const gender = document.getElementById('editGender').value;
+    const phone = document.getElementById('editPhone').value.trim();
+    /* Required fields must all be filled; optional ones are only sent
+       when they have a value (an empty value must not clear the field). */
+    let valid = true;
+    [['editFirstName', firstName], ['editLastName', lastName], ['editDob', dob], ['editGender', gender], ['editPhone', phone]].forEach(function (pair) {
+      const el = document.getElementById(pair[0]);
+      if (!pair[1]) { el.classList.add('is-invalid'); valid = false; }
+      else el.classList.remove('is-invalid');
+    });
+    if (!valid) { showToast('Please fill in all required fields.', 'warning'); return; }
+    const btn = document.getElementById('saveBtn');
+    btn.textContent = 'Saving…'; btn.disabled = true;
+    const body = {
+      first_name: firstName,
+      last_name: lastName,
+      date_of_birth: dob,
+      gender: gender,
+      phone: phone,
+    };
+    const bloodGroup = document.getElementById('editBloodGroup').value;
+    const address = document.getElementById('editAddress').value.trim();
+    const emergency = document.getElementById('editEmergency').value.trim();
+    const insurance = document.getElementById('editInsurance').value.trim();
+    if (bloodGroup) body.blood_group = bloodGroup;
+    if (address) body.address = address;
+    if (emergency) body.emergency_contact = emergency;
+    if (insurance) body.insurance_number = insurance;
+    const res = await PatientsAPI.update(myPatient.patient_id, body);
+    btn.textContent = 'Save Changes'; btn.disabled = false;
+    if (res) {
+      Object.assign(myPatient, body);
+      const fullName = (firstName + ' ' + lastName).trim() || '—';
+      document.getElementById('viewName').textContent = fullName;
+      document.getElementById('viewPhone').textContent = phone;
+      document.getElementById('viewDob').textContent = dob || '—';
+      document.getElementById('viewGender').textContent = gender || '—';
+      document.getElementById('viewBlood').textContent = bloodGroup || '—';
+      document.getElementById('viewAddress').textContent = address || '—';
+      document.getElementById('viewEmergency').textContent = emergency || '—';
+      document.getElementById('viewInsurance').textContent = insurance || '—';
+      document.getElementById('heroName').textContent = fullName;
+      document.getElementById('avatarInitial').textContent = (fullName || 'G').trim().charAt(0).toUpperCase();
+      document.getElementById('statBlood').textContent = bloodGroup || '—';
+      document.getElementById('statGender').textContent = gender || '—';
+      document.getElementById('statDob').textContent = dob || '—';
+      document.getElementById('chipBlood').textContent = 'Blood: ' + (bloodGroup || '—');
+      document.getElementById('chipGender').textContent = gender || '—';
+      updateCompleteness();
+      showToast('Profile updated.', 'success');
+    }
+  }
+
+  function editProfile() {
+    document.getElementById('editSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('editFirstName').focus();
+  }
+
+  async function createProfile() {
+    const fields = ['firstName', 'lastName', 'dob', 'gender', 'phone'];
+    let valid = true;
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) { el.classList.add('is-invalid'); valid = false; }
+      else el.classList.remove('is-invalid');
+    });
+    if (!valid) { showToast('Please fill in all required fields.', 'warning'); return; }
+
+    const btn = document.getElementById('createBtn');
+    btn.textContent = 'Creating…'; btn.disabled = true;
+    const res = await PatientsAPI.create({
+      first_name: document.getElementById('firstName').value.trim(),
+      last_name: document.getElementById('lastName').value.trim(),
+      date_of_birth: document.getElementById('dob').value,
+      gender: document.getElementById('gender').value,
+      blood_group: document.getElementById('bloodGroup').value,
+      phone: document.getElementById('phone').value.trim(),
+      email: getMyEmail(),
+    });
+    btn.textContent = 'Create My Profile'; btn.disabled = false;
+    if (res) {
+      const pid = res.patient_id || res.id;
+      if (pid) sessionStorage.setItem('hms_pid', String(pid));
+      showToast('Profile created! You can now book appointments.', 'success');
+      setTimeout(() => { window.location.reload(); }, 900);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

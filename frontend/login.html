@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — HealthCare Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=10">
+  <style>
+    /* Sign in as Patient, Doctor or Admin — segmented choice above the form */
+    .role-toggle { display:flex; gap:6px; background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:4px; margin-bottom:20px; }
+    .role-toggle button { flex:1; padding:10px 8px; border:0; border-radius:9px;
+      background:transparent; color:#cbd5e1; font-family:inherit; font-size:14px;
+      font-weight:600; cursor:pointer; transition:background .15s ease, color .15s ease; }
+    .role-toggle button:hover { color:#ffffff; }
+    .role-toggle button.active { background:linear-gradient(135deg,#2563eb,#0d9488); color:#ffffff;
+      box-shadow:0 2px 10px rgba(37,99,235,0.45); }
+  </style>
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- Left: Hospital Branding Panel -->
+  <div class="login-brand">
+    <div class="login-brand-logo">
+      <div class="logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"
+             fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <span class="logo-name">HealthCare</span>
+    </div>
+
+    <h1>Your hospital,<br>one dashboard.</h1>
+    <p>Patients, billing, records and staff — every department works from the same live records, in real time.</p>
+
+    <div class="login-brand-stats">
+      <div class="login-stat">
+        <div class="login-stat-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 13.5"/></svg>
+        </div>
+        <span class="num">24/7 Access</span>
+        <span class="lbl">Anytime, Anywhere</span>
+      </div>
+      <div class="login-stat-img"><img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=400&amp;q=80&amp;auto=format&amp;fit=crop" alt="Hospital corridor"></div>
+      <div class="login-stat-img"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&amp;q=80&amp;auto=format&amp;fit=crop" alt="Doctor with tablet"></div>
+    </div>
+
+    <!-- Floating feature pills -->
+    <div class="login-features" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:36px; position:relative; z-index:1;">
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Patient Management</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Billing &amp; Payments</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Disease &amp; Medical Records</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Doctor Management</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Appointment Scheduling</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Reports &amp; Analytics</span>
+    </div>
+  </div>
+
+  <!-- Right: Login Form -->
+  <div class="login-form-panel">
+    <div class="login-form-box">
+
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:28px;">
+        <div style="width:40px; height:40px; background:linear-gradient(135deg,#2563eb,#0d9488); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+               fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <span style="font-size:18px; font-weight:800; color:#ffffff; letter-spacing:-0.5px;">HealthCare</span>
+      </div>
+
+      <h2 id="loginTitle">Welcome back</h2>
+      <p class="login-subtitle" id="loginSubtitle">Sign in to your HealthCare account</p>
+
+      <form id="loginForm" novalidate>
+       <div id="step1">
+        <div class="role-toggle" id="roleToggle" role="tablist" aria-label="Sign in as">
+          <button type="button" id="rolePatientBtn" class="active" data-role="patient">👤 Patient</button>
+          <button type="button" id="roleDoctorBtn" data-role="doctor">🩺 Doctor</button>
+          <button type="button" id="roleAdminBtn" data-role="admin">🛡 Admin</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="username">Username or Email</label>
+          <input type="text" id="username" class="form-control" placeholder="you@example.com" autocomplete="username" required>
+          <span class="form-error" id="usernameError">Please enter your username.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" id="togglePassword" title="Show/hide password">
+              <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <span class="form-error" id="passwordError">Please enter your password.</span>
+        </div>
+
+        <div class="login-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="rememberMe">
+            Remember me
+          </label>
+          <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+        </div>
+       </div><!-- /step1 -->
+
+       <div id="step3" style="display:none">
+        <div class="form-group" id="resetEmailGroup">
+          <label class="form-label" for="resetEmail">Email</label>
+          <input type="email" id="resetEmail" class="form-control" placeholder="you@example.com" autocomplete="email">
+          <span class="form-error" id="resetEmailError">Please enter your email.</span>
+        </div>
+        <div id="resetCodeGroup" style="display:none">
+          <div class="form-group">
+            <label class="form-label" for="resetCode">Verification Code</label>
+            <input type="text" id="resetCode" class="form-control" placeholder="••••••"
+                   inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                   style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700;">
+            <span class="form-error" id="resetCodeError">Please enter the 6-digit code.</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="resetNewPassword">New Password</label>
+            <input type="password" id="resetNewPassword" class="form-control" placeholder="At least 6 characters" autocomplete="new-password">
+            <span class="form-error" id="resetPasswordError">Password must be at least 6 characters.</span>
+          </div>
+        </div>
+        <p id="resetHint" style="font-size:13px; color:#94a3b8; margin:2px 0 8px;"></p>
+        <div class="login-options" style="margin-top:4px;">
+          <a href="#" class="forgot-link" id="resetBack">← Back to sign in</a>
+          <a href="#" class="forgot-link" id="resetResend" style="display:none">Resend code</a>
+        </div>
+       </div><!-- /step3 -->
+
+       <div id="step2" style="display:none">
+        <div class="form-group">
+          <label class="form-label" for="otpCode">Verification Code</label>
+          <input type="text" id="otpCode" class="form-control" placeholder="••••••"
+                 inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                 style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700;">
+          <span class="form-error" id="otpError">Please enter the 6-digit code.</span>
+        </div>
+        <p id="otpHint" style="font-size:13px; color:#94a3b8; margin:2px 0 8px;"></p>
+        <div id="otpDemo" style="display:none; background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.40); color:#fcd34d; border-radius:10px; padding:10px 12px; font-size:13px; margin-bottom:10px;"></div>
+        <div class="login-options" style="margin-top:4px;">
+          <a href="#" class="forgot-link" id="otpBack">← Back</a>
+          <a href="#" class="forgot-link" id="otpResend">Resend code</a>
+        </div>
+       </div><!-- /step2 -->
+
+        <button type="submit" class="btn-login" id="loginBtn">
+          <span id="loginBtnText">Sign In</span>
+          <svg id="loginBtnIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>
+          </svg>
+        </button>
+      </form>
+
+      <p id="registerRow" style="text-align:center; margin-top:20px; font-size:13px; color:#9ca3af;">
+        Don't have an account? <a href="register.html" style="color:#60a5fa; font-weight:600;">Create one →</a>
+      </p>
+      <p id="adminNote" style="display:none; text-align:center; margin-top:20px; font-size:13px; color:#9ca3af;">
+        Admin accounts are created by the hospital — sign in with your admin email.
+      </p>
+
+      <p style="text-align:center; margin-top:20px; font-size:12px; color:#9ca3af;">
+        © 2026 HealthCare · by Gokul Rathod
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script src="js/ui.js"></script>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/api.js"></script>
+<script>
+  /* ══ Supabase Auth sign-in ═════════════════════════════════════════
+     1. Send the email + password to Supabase Auth (AuthAPI.login).
+     2. Supabase returns a session; the role is read from the
+        profiles table for this account.
+     3. Save the token and open the side the role points to.
+     The account role always decides which panel opens; the
+     Patient / Doctor / Admin toggle never grants a role.
+     Step 2 below is only for accounts whose email is not confirmed
+     yet — it takes the code emailed at sign-up. */
+
+  const EYE_ON  = '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+  const EYE_OFF = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" x2="23" y1="1" y2="23"/>';
+  const ARROW   = '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>';
+  const SPINNER = '<circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/><path d="M12 2a10 10 0 0 1 10 10" stroke="white" stroke-width="3" stroke-linecap="round"/>';
+
+  /* Show / hide password */
+  const pwd = document.getElementById('password');
+  document.getElementById('togglePassword').addEventListener('click', () => {
+    const show = pwd.type === 'password';
+    pwd.type = show ? 'text' : 'password';
+    document.getElementById('eyeIcon').innerHTML = show ? EYE_OFF : EYE_ON;
+  });
+
+  /* Loading state on the Sign In button */
+  const btn = document.getElementById('loginBtn');
+  function setLoading(on) {
+    btn.classList.toggle('loading', on);
+    btn.disabled = on;
+    if (on) document.getElementById('loginBtnText').textContent = 'Please wait\u2026';
+    else setStepUI();
+    document.getElementById('loginBtnIcon').innerHTML = on ? SPINNER : ARROW;
+  }
+
+  /* The login itself — step 1: Supabase Auth sign-in. Step 2 (only when
+     Supabase says the email is not confirmed yet): the code
+     emailed at sign-up, then sign in again. */
+  let step = 1, savedU = '', savedP = '';
+  /* Step 3 — forgot password: phase 1 sends the reset code to the
+     email, phase 2 takes the code + new password. */
+  let resetPhase = 1, resetEmail = '';
+
+  function setStepUI() {
+    document.getElementById('step1').style.display = step === 1 ? 'block' : 'none';
+    document.getElementById('step2').style.display = step === 2 ? 'block' : 'none';
+    document.getElementById('step3').style.display = step === 3 ? 'block' : 'none';
+    document.getElementById('loginTitle').textContent = step === 1 ? 'Welcome back' : step === 2 ? 'Check your inbox' : 'Reset password';
+    document.getElementById('loginSubtitle').textContent = step === 1
+      ? (selectedRole === 'admin' ? 'Sign in to manage the hospital' : 'Sign in to your HealthCare account')
+      : step === 2 ? 'Enter the 6-digit code we emailed you'
+      : 'We will email you a code to reset your password';
+    document.getElementById('loginBtnText').textContent = step === 1 ? 'Sign In' : step === 2 ? 'Verify & Sign In' : (resetPhase === 1 ? 'Send Code' : 'Reset Password');
+  }
+
+  /* ── Sign in as Patient, Doctor or Admin ──────────────────────────
+     The buttons choose which side you want to open. The account itself
+     still decides: an admin account always opens the dashboard, a patient
+     account always opens the patient panel, a doctor account always opens
+     the doctor panel. If the choice and the account disagree, finishLogin
+     says so and opens the right side anyway. */
+  let selectedRole = 'patient';
+  try { selectedRole = localStorage.getItem('hms_login_role') || 'patient'; } catch (e) {}
+  if (selectedRole !== 'admin' && selectedRole !== 'doctor') selectedRole = 'patient';
+
+  function applyRoleUI() {
+    document.getElementById('rolePatientBtn').classList.toggle('active', selectedRole === 'patient');
+    document.getElementById('roleDoctorBtn').classList.toggle('active', selectedRole === 'doctor');
+    document.getElementById('roleAdminBtn').classList.toggle('active', selectedRole === 'admin');
+    document.getElementById('username').placeholder = selectedRole === 'admin' ? 'your admin email'
+      : selectedRole === 'doctor' ? 'your doctor email' : 'you@example.com';
+    document.getElementById('registerRow').style.display = selectedRole === 'admin' ? 'none' : 'block';
+    document.getElementById('adminNote').style.display = selectedRole === 'admin' ? 'block' : 'none';
+    if (step === 1) {
+      document.getElementById('loginSubtitle').textContent = selectedRole === 'admin'
+        ? 'Sign in to manage the hospital'
+        : selectedRole === 'doctor' ? 'Sign in to your doctor panel'
+        : 'Sign in to your HealthCare account';
+    }
+    try { localStorage.setItem('hms_login_role', selectedRole); } catch (e) {}
+  }
+  document.getElementById('rolePatientBtn').addEventListener('click', () => { selectedRole = 'patient'; applyRoleUI(); });
+  document.getElementById('roleDoctorBtn').addEventListener('click', () => { selectedRole = 'doctor'; applyRoleUI(); });
+  document.getElementById('roleAdminBtn').addEventListener('click', () => { selectedRole = 'admin'; applyRoleUI(); });
+  applyRoleUI();
+
+  function finishLogin(token, name, role) {
+    const remember = document.getElementById('rememberMe').checked;
+    const store = remember ? localStorage : sessionStorage;
+    setToken(token, remember);
+    store.setItem('hms_user', name || savedU);
+    const actualRole = role || 'admin';
+    store.setItem('hms_role', actualRole);
+    // Each role lands in its own area: patient panel, doctor panel, or dashboard.
+    const _homeFor = { patient: 'patient/my-appointments.html', doctor: 'doctor/my-appointments.html', admin: 'dashboard.html' };
+    const _home = _homeFor[actualRole] || 'dashboard.html';
+    const _roleMsg = {
+      patient: 'This is a patient account — opening your patient panel.',
+      doctor: 'This is a doctor account — opening your doctor panel.',
+      admin: 'This is an administrator account — opening the dashboard.',
+    };
+    let delay = 700;
+    if (actualRole !== selectedRole) {
+      delay = 2600;
+      showToast(_roleMsg[actualRole] || _roleMsg.admin, 'info', 'Signed In');
+    } else {
+      showToast(actualRole === 'patient' ? 'Welcome back!'
+        : actualRole === 'doctor' ? 'Welcome back, Doctor!' : 'Welcome back, Administrator!', 'success', 'Logged In');
+    }
+    setTimeout(() => { window.location.href = _home; }, delay);
+  }
+
+  /* Step 1: Supabase Auth sign-in. An unconfirmed account is sent to
+     step 2 for the emailed confirmation code. */
+  async function requestSignIn(u, p) {
+    try {
+      const data = await AuthAPI.login(u, p);
+      finishLogin(data.token, data.user && data.user.name, data.user && data.user.role);
+    } catch (err) {
+      if (err && err.code === 'UserNotConfirmedException') {
+        step = 2;
+        setStepUI();
+        document.getElementById('otpHint').textContent = 'Your email is not confirmed yet — enter the 6-digit code we sent you';
+        document.getElementById('otpCode').focus();
+        return;
+      }
+      throw err;
+    }
+  }
+
+  function loginErrorMessage(err) {
+    const code = err && err.code;
+    if (code === 'NotAuthorizedException' || code === 'UserNotFoundException') {
+      return 'Invalid username or password. Please try again.';
+    }
+    if (code === 'TooManyRequestsException' || code === 'LimitExceededException') {
+      return 'Too many attempts. Please try again in a few minutes.';
+    }
+    if (code === 'UserNotConfirmedException') {
+      return 'Your email is not confirmed yet — enter the code we sent you.';
+    }
+    return (err && err.message) || 'Sign-in failed. Please try again.';
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (step === 2) {
+      const otp = document.getElementById('otpCode').value.trim();
+      document.getElementById('otpCode').classList.toggle('is-invalid', otp.length !== 6);
+      if (otp.length !== 6) return;
+      setLoading(true);
+      try {
+        await AuthAPI.confirmSignUp(savedU, otp);
+        const data = await AuthAPI.login(savedU, savedP);
+        finishLogin(data.token, data.user && data.user.name, data.user && data.user.role);
+      } catch (err) {
+        setLoading(false);
+        showToast('Invalid or expired code. Please try again.', 'error', 'Verification Failed');
+      }
+      return;
+    }
+
+    /* Step 3: forgot password. Phase 1 sends the reset code to the
+       email; phase 2 confirms the code + new password, then returns
+       to sign-in. */
+    if (step === 3) {
+      if (resetPhase === 1) {
+        const em = document.getElementById('resetEmail').value.trim();
+        document.getElementById('resetEmail').classList.toggle('is-invalid', !em || !em.includes('@'));
+        if (!em || !em.includes('@')) return;
+        setLoading(true);
+        try {
+          const data = await AuthAPI.forgotPassword(em);
+          resetEmail = em;
+          resetPhase = 2;
+          setLoading(false);
+          setStepUI();
+          document.getElementById('resetCodeGroup').style.display = 'block';
+          document.getElementById('resetResend').style.display = 'inline';
+          document.getElementById('resetHint').textContent = 'Code sent to ' + (data.destination || em) + ' — enter it below with your new password.';
+          document.getElementById('resetCode').focus();
+        } catch (err) {
+          setLoading(false);
+          showToast(err && err.code === 'UserNotFoundException'
+            ? 'No account found for this email.'
+            : err && err.code === 'LimitExceededException'
+            ? 'Too many attempts. Please try again in a few minutes.'
+            : (err && err.message) || 'Could not send the code. Please try again.', 'error', 'Reset Failed');
+        }
+        return;
+      }
+      const code = document.getElementById('resetCode').value.trim();
+      const np = document.getElementById('resetNewPassword').value;
+      document.getElementById('resetCode').classList.toggle('is-invalid', code.length !== 6);
+      document.getElementById('resetNewPassword').classList.toggle('is-invalid', np.length < 6);
+      if (code.length !== 6 || np.length < 6) return;
+      setLoading(true);
+      try {
+        await AuthAPI.confirmPassword(resetEmail, code, np);
+        setLoading(false);
+        showToast('Password changed. Sign in with your new password.', 'success', 'Password Reset');
+        step = 1; resetPhase = 1;
+        setStepUI();
+        document.getElementById('resetCodeGroup').style.display = 'none';
+        document.getElementById('resetResend').style.display = 'none';
+        document.getElementById('resetCode').value = '';
+        document.getElementById('resetNewPassword').value = '';
+        pwd.value = '';
+        pwd.focus();
+      } catch (err) {
+        setLoading(false);
+        showToast(err && err.code === 'InvalidPasswordException'
+          ? 'Password must be at least 6 characters.'
+          : err && (err.code === 'CodeMismatchException' || err.code === 'ExpiredCodeException')
+          ? 'Invalid or expired code. Please try again or resend the code.'
+          : (err && err.message) || 'Could not reset the password. Please try again.', 'error', 'Reset Failed');
+      }
+      return;
+    }
+
+    const u = document.getElementById('username').value.trim();
+    const p = pwd.value;
+    document.getElementById('username').classList.toggle('is-invalid', !u);
+    pwd.classList.toggle('is-invalid', !p);
+    if (!u || !p) return;
+
+    setLoading(true);
+    try {
+      savedU = u; savedP = p;
+      await requestSignIn(u, p);
+      setLoading(false);
+    } catch (err) {
+      setLoading(false);
+      showToast(loginErrorMessage(err), 'error', 'Authentication Failed');
+    }
+  });
+
+  /* Resend the confirmation code / go back to step 1 */
+  document.getElementById('otpResend').addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      await AuthAPI.resendCode(savedU);
+      showToast('A new code was sent.', 'success', 'Code Resent');
+    } catch (err) {
+      showToast('Could not resend the code. Please sign in again.', 'error', 'Resend Failed');
+    }
+  });
+  document.getElementById('otpBack').addEventListener('click', (e) => {
+    e.preventDefault();
+    step = 1;
+    setStepUI();
+  });
+
+  /* Forgot password? — open the reset step, pre-filling the email
+     from the sign-in box when it looks like an email. */
+  document.getElementById('forgotLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    step = 3;
+    resetPhase = 1;
+    const u = document.getElementById('username').value.trim();
+    document.getElementById('resetEmail').value = u.includes('@') ? u : '';
+    document.getElementById('resetCodeGroup').style.display = 'none';
+    document.getElementById('resetResend').style.display = 'none';
+    document.getElementById('resetHint').textContent = '';
+    setStepUI();
+    document.getElementById('resetEmail').focus();
+  });
+  document.getElementById('resetBack').addEventListener('click', (e) => {
+    e.preventDefault();
+    step = 1;
+    setStepUI();
+  });
+  document.getElementById('resetResend').addEventListener('click', async (e) => {
+    e.preventDefault();
+    if (!resetEmail) return;
+    try {
+      await AuthAPI.forgotPassword(resetEmail);
+      showToast('A new code was sent.', 'success', 'Code Resent');
+    } catch (err) {
+      showToast('Could not resend the code. Please try again.', 'error', 'Resend Failed');
+    }
+  });
+
+  /* Clear the red error border while typing */
+  ['username', 'password'].forEach(id =>
+    document.getElementById(id).addEventListener('input', e => e.target.classList.remove('is-invalid')));
+</script>
+</body>
+</html>

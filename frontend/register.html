@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — HealthCare Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=10">
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- Left: Hospital Branding Panel -->
+  <div class="login-brand">
+    <div class="login-brand-logo">
+      <div class="logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"
+             fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <span class="logo-name">HealthCare</span>
+    </div>
+
+    <h1>Your hospital,<br>one dashboard.</h1>
+    <p>Patients, billing, records and staff — every department works from the same live records, in real time.</p>
+
+    <div class="login-brand-stats">
+      <div class="login-stat">
+        <div class="login-stat-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 13.5"/></svg>
+        </div>
+        <span class="num">24/7 Access</span>
+        <span class="lbl">Anytime, Anywhere</span>
+      </div>
+      <div class="login-stat-img"><img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=400&amp;q=80&amp;auto=format&amp;fit=crop" alt="Hospital corridor"></div>
+      <div class="login-stat-img"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&amp;q=80&amp;auto=format&amp;fit=crop" alt="Doctor with tablet"></div>
+    </div>
+
+    <!-- Floating feature pills -->
+    <div class="login-features" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:36px; position:relative; z-index:1;">
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Patient Management</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Billing &amp; Payments</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Disease &amp; Medical Records</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Doctor Management</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Appointment Scheduling</span>
+      <span style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.85); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:500;">✦ Reports &amp; Analytics</span>
+    </div>
+  </div>
+
+  <!-- Right: Register Form -->
+  <div class="login-form-panel">
+    <div class="login-form-box">
+
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:28px;">
+        <div style="width:40px; height:40px; background:linear-gradient(135deg,#2563eb,#0d9488); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+               fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <span style="font-size:18px; font-weight:800; color:#ffffff; letter-spacing:-0.5px;">HealthCare</span>
+      </div>
+
+      <h2>Create your account</h2>
+      <p class="login-subtitle">Create your patient account — sign in to book appointments</p>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="regName">Full Name</label>
+          <input type="text" id="regName" class="form-control" placeholder="Your full name" autocomplete="name" required>
+          <span class="form-error" id="regNameError">Please enter your full name.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regEmail">Email</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="you@hospital.com" autocomplete="email" required>
+          <span class="form-error" id="regEmailError">Please enter a valid email address.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="regPassword" class="form-control" placeholder="At least 6 characters" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" id="toggleRegPassword" title="Show/hide password">
+              <svg id="eyeIconReg" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <span class="form-error" id="regPasswordError">Password must be at least 6 characters.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regConfirm">Confirm Password</label>
+          <div class="password-wrap">
+            <input type="password" id="regConfirm" class="form-control" placeholder="Repeat your password" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" id="toggleRegConfirm" title="Show/hide password">
+              <svg id="eyeIconConfirm" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <span class="form-error" id="regConfirmError">Passwords do not match.</span>
+        </div>
+
+        <button type="submit" class="btn-login" id="registerBtn">
+          <span id="registerBtnText">Create Account</span>
+          <svg id="registerBtnIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>
+          </svg>
+        </button>
+      </form>
+
+      <div id="confirmStep" style="display:none">
+        <p style="font-size:14px; color:#cbd5e1; margin:0 0 16px;">
+          We emailed a 6-digit confirmation code to <strong id="confirmEmailText" style="color:#ffffff;"></strong>.
+          Enter it below to activate your account.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="regCode">Confirmation Code</label>
+          <input type="text" id="regCode" class="form-control" placeholder="••••••"
+                 inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                 style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700;">
+          <span class="form-error" id="regCodeError">Please enter the 6-digit code.</span>
+        </div>
+        <button type="button" class="btn-login" id="confirmBtn">
+          <span id="confirmBtnText">Verify &amp; Activate</span>
+        </button>
+        <div class="login-options" style="margin-top:14px;">
+          <a href="#" class="forgot-link" id="regBack">← Back</a>
+          <a href="#" class="forgot-link" id="regResend">Resend code</a>
+        </div>
+      </div>
+
+      <p style="text-align:center; margin-top:20px; font-size:13px; color:#9ca3af;">
+        Already have an account? <a href="login.html" style="color:#60a5fa; font-weight:600;">Sign in →</a>
+      </p>
+
+      <p style="text-align:center; margin-top:12px; font-size:12px; color:#9ca3af;">
+        © 2026 HealthCare · by Gokul Rathod
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script src="js/ui.js"></script>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/api.js"></script>
+<script>
+  /* ══ Create account (Supabase Auth) ══════════════════════════════
+     1. Supabase sign-up with name + email + password. Supabase
+        emails a 6-digit confirmation code.
+     2. Enter the code here to confirm the account.
+     3. Sign in on login.html. New accounts are patients — they land
+        on the patient panel. Admin accounts are promoted by the hospital in
+        Supabase (see SUPABASE_SETUP.md). */
+
+  const EYE_ON  = '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+  const EYE_OFF = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" x2="23" y1="1" y2="23"/>';
+  const ARROW   = '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>';
+  const SPINNER = '<circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/><path d="M12 2a10 10 0 0 1 10 10" stroke="white" stroke-width="3" stroke-linecap="round"/>';
+
+  /* Show / hide passwords */
+  function bindToggle(btnId, inputId, iconId) {
+    const input = document.getElementById(inputId);
+    document.getElementById(btnId).addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      document.getElementById(iconId).innerHTML = show ? EYE_OFF : EYE_ON;
+    });
+  }
+  bindToggle('toggleRegPassword', 'regPassword', 'eyeIconReg');
+  bindToggle('toggleRegConfirm', 'regConfirm', 'eyeIconConfirm');
+
+  /* Loading state on the Create Account button */
+  const btn = document.getElementById('registerBtn');
+  function setLoading(on) {
+    btn.classList.toggle('loading', on);
+    btn.disabled = on;
+    document.getElementById('registerBtnText').textContent = on ? 'Please wait\u2026' : 'Create Account';
+    document.getElementById('registerBtnIcon').innerHTML = on ? SPINNER : ARROW;
+  }
+
+  let savedEmail = '';
+
+  function registerErrorMessage(err) {
+    const code = err && err.code;
+    if (code === 'UsernameExistsException') {
+      return 'An account with this email already exists. Try signing in instead.';
+    }
+    if (code === 'InvalidPasswordException') {
+      return 'Password must be at least 6 characters.';
+    }
+    if (code === 'InvalidParameterException' || code === 'InvalidEmailRoleAccessPolicyException') {
+      return 'Please check the details and try again.';
+    }
+    return (err && err.message) || 'Could not create the account. Please try again.';
+  }
+
+  function showConfirmStep(email) {
+    savedEmail = email;
+    document.getElementById('confirmEmailText').textContent = email;
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('confirmStep').style.display = 'block';
+    document.getElementById('regCode').focus();
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pw = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('regConfirm').value;
+
+    const badName = !name;
+    const badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const badPw = pw.length < 6;
+    const badConfirm = confirm !== pw;
+    document.getElementById('regName').classList.toggle('is-invalid', badName);
+    document.getElementById('regEmail').classList.toggle('is-invalid', badEmail);
+    document.getElementById('regPassword').classList.toggle('is-invalid', badPw);
+    document.getElementById('regConfirm').classList.toggle('is-invalid', badConfirm);
+    if (badName || badEmail || badPw || badConfirm) return;
+
+    setLoading(true);
+    try {
+      const data = await AuthAPI.register(name, email, pw);
+      setLoading(false);
+      if (data.userConfirmed) {
+        showToast('Account created — sign in with your email and password.', 'success', 'Welcome!');
+        setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+      } else {
+        showConfirmStep(email);
+      }
+    } catch (err) {
+      setLoading(false);
+      showToast(registerErrorMessage(err), 'error', 'Registration Failed');
+    }
+  });
+
+  /* Confirm the emailed code, then go to sign-in. */
+  document.getElementById('confirmBtn').addEventListener('click', async () => {
+    const code = document.getElementById('regCode').value.trim();
+    document.getElementById('regCode').classList.toggle('is-invalid', code.length !== 6);
+    if (code.length !== 6) return;
+    const cbtn = document.getElementById('confirmBtn');
+    cbtn.disabled = true;
+    document.getElementById('confirmBtnText').textContent = 'Please wait\u2026';
+    try {
+      await AuthAPI.confirmSignUp(savedEmail, code);
+      showToast('Email confirmed — sign in with your email and password.', 'success', 'Welcome!');
+      setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+    } catch (err) {
+      cbtn.disabled = false;
+      document.getElementById('confirmBtnText').textContent = 'Verify & Activate';
+      showToast('Invalid or expired code. Please try again.', 'error', 'Verification Failed');
+    }
+  });
+
+  document.getElementById('regResend').addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      await AuthAPI.resendCode(savedEmail);
+      showToast('A new code was sent.', 'success', 'Code Resent');
+    } catch (err) {
+      showToast('Could not resend the code. Please try again.', 'error', 'Resend Failed');
+    }
+  });
+  document.getElementById('regBack').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('confirmStep').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'block';
+  });
+
+  /* Clear the red error border while typing */
+  ['regName', 'regEmail', 'regPassword', 'regConfirm'].forEach(id =>
+    document.getElementById(id).addEventListener('input', e => e.target.classList.remove('is-invalid')));
+</script>
+</body>
+</html>

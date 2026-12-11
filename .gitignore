@@ -1,0 +1,17 @@
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.env
+supabase/.env
+supabase/.temp/
+credentials*
+*secret*
+*.pem
+*.key
+
+# Local tooling / OS files
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
