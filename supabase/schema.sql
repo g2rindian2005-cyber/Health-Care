@@ -737,6 +737,7 @@ drop policy if exists patients_select on public.patients;
 create policy patients_select on public.patients for select to authenticated
   using (
     public.is_admin()
+    or lower(coalesce(email, '')) = public.current_auth_email()
     or patient_id = public.current_patient_id()
     or public.doctor_has_patient(patient_id)
   );
