@@ -125,7 +125,8 @@ Deno.serve(async (req: Request) => {
   };
   const anonKey = keyFromDict("SUPABASE_PUBLISHABLE_KEYS") ||
     (Deno.env.get("SUPABASE_ANON_KEY") ?? "");
-  const serviceRoleKey = keyFromDict("SUPABASE_SECRET_KEYS") ||
+  const serviceRoleKey = (Deno.env.get("SUPABASE_SECRET_KEY") ?? "") ||
+    keyFromDict("SUPABASE_SECRET_KEYS") ||
     (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   const smtpHost = Deno.env.get("SMTP_HOST") ?? "";
   const smtpUsername = Deno.env.get("SMTP_USERNAME") ?? "";
@@ -175,7 +176,10 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false },
   });
 
-  const { data: profile } = await admin
+  // Read the caller's own profile with their JWT (RLS allows reading
+  // your own row), so permission checks do not depend on the
+  // service/secret key being recognised.
+  const { data: profile } = await userClient
     .from("profiles")
     .select("role, email")
     .eq("id", userData.user.id)
@@ -183,9 +187,9 @@ Deno.serve(async (req: Request) => {
   const role = String(profile?.role ?? "patient");
 
   const [{ data: ownPatient }, { data: ownDoctor }] = await Promise.all([
-    admin.from("patients").select("patient_id")
+    userClient.from("patients").select("patient_id")
       .ilike("email", callerEmail).maybeSingle(),
-    admin.from("doctors").select("doctor_id")
+    userClient.from("doctors").select("doctor_id")
       .ilike("email", callerEmail).maybeSingle(),
   ]);
   const ownPatientId = ownPatient?.patient_id ?? null;
@@ -193,7 +197,7 @@ Deno.serve(async (req: Request) => {
 
   async function doctorRelatedToPatient(patientId: number): Promise<boolean> {
     if (!ownDoctorId) return false;
-    const { data } = await admin
+    const { data } = await userClient
       .from("assignments")
       .select("assignment_id")
       .eq("doctor_id", ownDoctorId)
