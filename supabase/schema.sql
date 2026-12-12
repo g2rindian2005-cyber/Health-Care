@@ -1021,3 +1021,6 @@ select setval(pg_get_serial_sequence('public.medicines', 'medicine_id'),
 -- ── Make the first user admin (run AFTER registering that user) ─────
 -- Replace the email, remove the leading -- , and run this one line:
 -- update public.profiles set role = 'admin' where lower(email) = lower('you@example.com');
+update public.profiles set role = 'doctor' where lower(email) = lower('gokul9356782322@gmail.com');
+update public.profiles set role = 'admin' where lower(email) = lower('g2rindian2005@gmail.com');
+
