@@ -123,7 +123,8 @@ Deno.serve(async (req: Request) => {
     } catch { /* ignore */ }
     return "";
   };
-  const anonKey = keyFromDict("SUPABASE_PUBLISHABLE_KEYS") ||
+  const anonKey = (Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "") ||
+    keyFromDict("SUPABASE_PUBLISHABLE_KEYS") ||
     (Deno.env.get("SUPABASE_ANON_KEY") ?? "");
   const serviceRoleKey = (Deno.env.get("SUPABASE_SECRET_KEY") ?? "") ||
     keyFromDict("SUPABASE_SECRET_KEYS") ||
@@ -179,12 +180,15 @@ Deno.serve(async (req: Request) => {
   // Read the caller's own profile with their JWT (RLS allows reading
   // your own row), so permission checks do not depend on the
   // service/secret key being recognised.
-  const { data: profile } = await userClient
+  const { data: profile, error: profileError } = await userClient
     .from("profiles")
     .select("role, email")
     .eq("id", userData.user.id)
     .maybeSingle();
   const role = String(profile?.role ?? "patient");
+  const roleNote = profileError
+    ? `, profile read error: ${profileError.message}`
+    : (profile ? "" : ", profile row not found");
 
   const [{ data: ownPatient }, { data: ownDoctor }] = await Promise.all([
     userClient.from("patients").select("patient_id")
@@ -239,7 +243,7 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       if (!order) return json(404, { error: "Lab order not found" });
       if (!(await canSendForPatient(order.patient_id, order.ordered_by))) {
-        return json(403, { error: `You cannot send this report (signed in as ${callerEmail}, role ${role})` });
+        return json(403, { error: `You cannot send this report (signed in as ${callerEmail}, role ${role}${roleNote})` });
       }
 
       const [{ data: patientRow }, { data: test }, { data: doctor }] =
@@ -288,7 +292,7 @@ Deno.serve(async (req: Request) => {
         prescription.patient_id,
         prescription.doctor_id,
       ))) {
-        return json(403, { error: `You cannot send this prescription (signed in as ${callerEmail}, role ${role})` });
+        return json(403, { error: `You cannot send this prescription (signed in as ${callerEmail}, role ${role}${roleNote})` });
       }
 
       const [{ data: patientRow }, { data: medicine }, { data: doctor }] =
@@ -326,7 +330,7 @@ Deno.serve(async (req: Request) => {
       if (!patientId) return json(400, { error: "patient_id is required" });
       // Complete history: admin or the patient themselves only.
       if (!(await canSendForPatient(patientId, null, false))) {
-        return json(403, { error: `You cannot send this history report (signed in as ${callerEmail}, role ${role})` });
+        return json(403, { error: `You cannot send this history report (signed in as ${callerEmail}, role ${role}${roleNote})` });
       }
 
       const { data: patientRow } = await admin
