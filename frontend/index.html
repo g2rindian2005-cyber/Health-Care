@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HealthCare — Hospital Management System</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=11">
   <style>
     /* LANDING v8 — dark blue premium (matches dashboard + login v8) */
     body { background: #070f24; }
@@ -76,6 +76,28 @@
 
     /* Footer */
     .landing-footer { padding: 24px 48px; border-top: 1px solid rgba(255, 255, 255, .12); display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: rgba(219, 234, 254, .6); }
+
+    /* Mobile landing — phone par sab fit, kuch kata nahi */
+    @media (max-width: 640px) {
+      .landing-nav { padding: 0 16px; height: 60px; }
+      .landing-nav-logo { font-size: 16px; gap: 8px; }
+      .landing-nav-logo .icon { width: 32px; height: 32px; }
+      .landing-nav .btn { padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+      .hero { padding: 38px 20px 34px; }
+      .hero h1 { font-size: 36px; letter-spacing: -1px; }
+      .hero p { font-size: 15.5px; margin-bottom: 28px; }
+      .hero-actions { flex-direction: column; align-items: stretch; max-width: 340px; margin: 0 auto; }
+      .hero-actions .btn { justify-content: center; width: 100%; }
+      .features { padding: 38px 16px; }
+      .features h2 { font-size: 25px; margin-bottom: 28px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .tech { padding: 34px 16px; }
+      .landing-footer { padding: 22px 16px; flex-direction: column; gap: 14px; text-align: center; }
+    }
+    @media (max-width: 420px) {
+      .landing-nav .btn-outline { display: none; }
+      .hero h1 { font-size: 32px; }
+    }
   </style>
 </head>
 <body>

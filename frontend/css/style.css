@@ -2351,3 +2351,53 @@ html[data-theme="dark"] ::selection { background: rgba(59,130,246,.45); }
   .invoice-header { background: #1e40af !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   MOBILE POLISH — phone par app phone jaisi, desktop par desktop
+   jaisi. User ko side-scroll ya kata hua button na mile.
+   ════════════════════════════════════════════════════════════════ */
+html, body { overflow-x: hidden; }
+img, video, canvas, svg { max-width: 100%; }
+.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 768px) {
+  /* iPhone par input tap karne se page zoom na ho */
+  input, select, textarea, .form-control { font-size: 16px; }
+
+  /* Tap targets bade, ungli se aaram se dabain */
+  .btn { min-height: 42px; }
+  .btn-sm { min-height: 38px; }
+
+  .topbar { padding: 0 14px; }
+  .page-header { gap: 12px; }
+  .page-header-actions { flex-wrap: wrap; }
+  .page-header-actions .btn { flex: 1 1 auto; justify-content: center; }
+
+  .modal, .modal-content, .confirm-dialog {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .toast-container, .toast-wrap {
+    left: 12px; right: 12px; width: auto; max-width: none;
+  }
+  .toast { width: 100%; }
+
+  .card, .stat-card { padding: 18px 16px; }
+  .photo-band { padding: 0 16px; }
+  .photo-frame img { height: 220px; }
+  .photo-frame-caption { padding: 34px 18px 14px; }
+  .photo-frame-caption strong { font-size: 16px; }
+
+  /* Lambi tables card ke andar side-scroll, page side-scroll nahi */
+  .table-responsive table { min-width: 560px; }
+}
+
+@media (max-width: 480px) {
+  .page-content { padding: 14px 12px; }
+  .stat-grid, body.dash-blue .stat-grid { grid-template-columns: 1fr 1fr; }
+  .quick-actions { grid-template-columns: repeat(2, 1fr); }
+  .hero-banner { padding: 20px 16px; }
+}
