@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Book Appointment — HealthCare</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=11">
+  <link rel="stylesheet" href="../css/style.css?v=12">
   <style>
     .pay-methods { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
     .pay-method { display:flex; align-items:center; gap:8px; border:1.5px solid rgba(147,197,253,.35); border-radius:10px; padding:10px 12px; cursor:pointer; font-size:13px; font-weight:600; color:#dbeafe; background:transparent; }
@@ -47,7 +47,7 @@
           <div class="card-header">
             <div class="card-header-left">
               <h3>Appointment Details</h3>
-              <p>Book karo, payment method chuno, phir confirm karke QR pao</p>
+              <p>Choose a doctor, pick a payment method, then confirm to get your QR code</p>
             </div>
           </div>
           <div class="card-body">
@@ -88,17 +88,17 @@
                   <label class="pay-method"><input type="radio" name="payMethod" value="Insurance Cashless"> Insurance</label>
                   <label class="pay-method"><input type="radio" name="payMethod" value="Pay at Clinic" checked> Pay at Clinic</label>
                 </div>
-                <p class="pay-note">Consultation fee ka bill ban jayega — payment clinic pe apne chosen method se hogi.</p>
+                <p class="pay-note">A bill will be created for the consultation fee — pay at the clinic with your chosen method.</p>
                 <div id="upiPayBox" style="display:none; margin-top:14px; border:1.5px dashed var(--blue-300); border-radius:12px; padding:16px; text-align:center;">
-                  <p style="font-size:13px; font-weight:700; margin-bottom:4px;">UPI se pay karo</p>
-                  <p style="font-size:12.5px; color:rgba(219,234,254,.78); margin-bottom:12px;">Neeche QR scan karo aur <b id="upiFeeText">—</b> pay karo, phir transaction ID daalo.</p>
+                  <p style="font-size:13px; font-weight:700; margin-bottom:4px;">Pay with UPI</p>
+                  <p style="font-size:12.5px; color:rgba(219,234,254,.78); margin-bottom:12px;">Scan the QR code below and pay <b id="upiFeeText">—</b>, then enter the transaction ID.</p>
                   <img data-upi-qr alt="UPI QR code" style="width:180px; height:180px; object-fit:contain; border-radius:10px; background:#fff;">
                   <div class="form-group" style="text-align:left; margin-top:14px;">
                     <label class="form-label">UPI Transaction ID (UTR) <span class="required">*</span></label>
                     <input type="text" class="form-control" id="upiTxnId" placeholder="12-digit number, e.g. 123456789012" maxlength="12" inputmode="numeric">
-                    <span class="form-error">12-digit Transaction ID daalo.</span>
+                    <span class="form-error">Enter the 12-digit Transaction ID.</span>
                   </div>
-                  <p style="font-size:12px; color:rgba(219,234,254,.65); margin-top:8px; line-height:1.6;">UPI se pay karna hai to pehle QR scan karo, phir 12-digit transaction ID daalo. Abhi pay nahi karna to "Pay at Clinic" chuno.</p>
+                  <p style="font-size:12px; color:rgba(219,234,254,.65); margin-top:8px; line-height:1.6;">To pay with UPI, first scan the QR code, then enter the 12-digit transaction ID. If you do not want to pay now, choose "Pay at Clinic".</p>
                 </div>
               </div>
             </form>
@@ -116,9 +116,9 @@
             <div class="card-body">
               <ul style="font-size:12.5px; color:rgba(219,234,254,.78); line-height:1.9; padding-left:16px; list-style:disc;">
                 <li>Pick a doctor, date and time</li>
-                <li>Choose a payment method — fee ka bill ban jayega</li>
-                <li>Confirm your booking — phir QR code milega</li>
-                <li>Hospital pe QR dikhao, check-in karo</li>
+                <li>Choose a payment method — a fee bill will be created</li>
+                <li>Confirm your booking — you will get a QR code</li>
+                <li>Show the QR code at the hospital to check in</li>
                 <li>You can cancel it anytime from My Appointments</li>
               </ul>
             </div>
@@ -220,7 +220,7 @@
     const txnId = payMethod === 'UPI' ? document.getElementById('upiTxnId').value.trim() : '';
     if (payMethod === 'UPI' && !/^\d{12}$/.test(txnId)) {
       document.getElementById('upiTxnId').classList.add('is-invalid');
-      showToast('UPI ke liye 12-digit Transaction ID (UTR) daalo.', 'warning');
+      showToast('Enter the 12-digit UPI Transaction ID (UTR).', 'warning');
       btn.textContent = 'Book Appointment'; btn.disabled = false;
       return;
     }

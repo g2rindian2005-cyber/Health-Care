@@ -2401,3 +2401,13 @@ img, video, canvas, svg { max-width: 100%; }
   .quick-actions { grid-template-columns: repeat(2, 1fr); }
   .hero-banner { padding: 20px 16px; }
 }
+
+/* Form + side-info layouts: phone par ek ke neeche ek, form poori width */
+@media (max-width: 900px) {
+  div[style*="grid-template-columns: 2fr 1fr"],
+  div[style*="grid-template-columns:2fr 1fr"],
+  div[style*="grid-template-columns: 1fr 2fr"],
+  div[style*="grid-template-columns:1fr 2fr"] {
+    grid-template-columns: 1fr !important;
+  }
+}
