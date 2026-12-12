@@ -19,6 +19,21 @@ try {
   }
 } catch (e) { /* storage unavailable — stay on light theme */ }
 
+
+/* ── Installable app (Windows/Android PWA): manifest + service worker ── */
+try {
+  const _p = _prefix();
+  const _link = document.createElement('link');
+  _link.rel = 'manifest'; _link.href = _p + 'manifest.webmanifest';
+  document.head.appendChild(_link);
+  const _meta = document.createElement('meta');
+  _meta.name = 'theme-color'; _meta.content = '#0a1f4d';
+  document.head.appendChild(_meta);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register(_p + 'sw.js').catch(function () {});
+  }
+} catch (e) { /* install support is optional */ }
+
 function toggleTheme() {
   const dark = document.documentElement.dataset.theme !== 'dark';
   if (dark) document.documentElement.dataset.theme = 'dark';

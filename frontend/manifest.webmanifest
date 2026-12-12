@@ -1,0 +1,26 @@
+{
+  "name": "HealthCare \u2014 Hospital Management System",
+  "short_name": "HealthCare",
+  "description": "Hospital management system for patients, doctors and admin \u2014 appointments, reports, billing and video visits.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070f24",
+  "theme_color": "#0a1f4d",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
