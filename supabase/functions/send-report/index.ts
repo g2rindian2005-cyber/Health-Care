@@ -123,10 +123,10 @@ Deno.serve(async (req: Request) => {
     } catch { /* ignore */ }
     return "";
   };
-  const anonKey = (Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "") ||
+  const anonKey = (Deno.env.get("HC_PUBLISHABLE_KEY") ?? "") ||
     keyFromDict("SUPABASE_PUBLISHABLE_KEYS") ||
     (Deno.env.get("SUPABASE_ANON_KEY") ?? "");
-  const serviceRoleKey = (Deno.env.get("SUPABASE_SECRET_KEY") ?? "") ||
+  const serviceRoleKey = (Deno.env.get("HC_SECRET_KEY") ?? "") ||
     keyFromDict("SUPABASE_SECRET_KEYS") ||
     (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   const smtpHost = Deno.env.get("SMTP_HOST") ?? "";
