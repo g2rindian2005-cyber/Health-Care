@@ -236,7 +236,7 @@ Deno.serve(async (req: Request) => {
       const orderId = Number(payload.order_id);
       if (!orderId) return json(400, { error: "order_id is required" });
 
-      const { data: order } = await admin
+      const { data: order } = await userClient
         .from("lab_orders")
         .select("*")
         .eq("order_id", orderId)
@@ -248,12 +248,12 @@ Deno.serve(async (req: Request) => {
 
       const [{ data: patientRow }, { data: test }, { data: doctor }] =
         await Promise.all([
-          admin.from("patients").select("*")
+          userClient.from("patients").select("*")
             .eq("patient_id", order.patient_id).maybeSingle(),
-          admin.from("lab_tests").select("*")
+          userClient.from("lab_tests").select("*")
             .eq("test_id", order.test_id).maybeSingle(),
           order.ordered_by
-            ? admin.from("doctors").select("*")
+            ? userClient.from("doctors").select("*")
               .eq("doctor_id", order.ordered_by).maybeSingle()
             : Promise.resolve({ data: null }),
         ]);
@@ -282,7 +282,7 @@ Deno.serve(async (req: Request) => {
         return json(400, { error: "prescription_id is required" });
       }
 
-      const { data: prescription } = await admin
+      const { data: prescription } = await userClient
         .from("prescriptions")
         .select("*")
         .eq("prescription_id", prescriptionId)
@@ -297,12 +297,12 @@ Deno.serve(async (req: Request) => {
 
       const [{ data: patientRow }, { data: medicine }, { data: doctor }] =
         await Promise.all([
-          admin.from("patients").select("*")
+          userClient.from("patients").select("*")
             .eq("patient_id", prescription.patient_id).maybeSingle(),
-          admin.from("medicines").select("*")
+          userClient.from("medicines").select("*")
             .eq("medicine_id", prescription.medicine_id).maybeSingle(),
           prescription.doctor_id
-            ? admin.from("doctors").select("*")
+            ? userClient.from("doctors").select("*")
               .eq("doctor_id", prescription.doctor_id).maybeSingle()
             : Promise.resolve({ data: null }),
         ]);
@@ -333,7 +333,7 @@ Deno.serve(async (req: Request) => {
         return json(403, { error: `You cannot send this history report (signed in as ${callerEmail}, role ${role}${roleNote})` });
       }
 
-      const { data: patientRow } = await admin
+      const { data: patientRow } = await userClient
         .from("patients")
         .select("*")
         .eq("patient_id", patientId)
@@ -353,20 +353,20 @@ Deno.serve(async (req: Request) => {
         { data: tests },
         { data: medicines },
       ] = await Promise.all([
-        admin.from("assignments").select("*").eq("patient_id", patientId)
+        userClient.from("assignments").select("*").eq("patient_id", patientId)
           .order("appointment_date", { ascending: false }),
-        admin.from("diseases").select("*").eq("patient_id", patientId)
+        userClient.from("diseases").select("*").eq("patient_id", patientId)
           .order("diagnosis_date", { ascending: false }),
-        admin.from("lab_orders").select("*").eq("patient_id", patientId)
+        userClient.from("lab_orders").select("*").eq("patient_id", patientId)
           .order("order_date", { ascending: false }),
-        admin.from("prescriptions").select("*").eq("patient_id", patientId)
+        userClient.from("prescriptions").select("*").eq("patient_id", patientId)
           .order("prescribed_date", { ascending: false }),
-        admin.from("bills").select("*").eq("patient_id", patientId)
+        userClient.from("bills").select("*").eq("patient_id", patientId)
           .order("bill_date", { ascending: false }),
-        admin.from("payments").select("*").eq("patient_id", patientId),
-        admin.from("doctors").select("doctor_id, first_name, last_name, specialization"),
-        admin.from("lab_tests").select("test_id, test_name, unit"),
-        admin.from("medicines").select("medicine_id, medicine_name, unit"),
+        userClient.from("payments").select("*").eq("patient_id", patientId),
+        userClient.from("doctors").select("doctor_id, first_name, last_name, specialization"),
+        userClient.from("lab_tests").select("test_id, test_name, unit"),
+        userClient.from("medicines").select("medicine_id, medicine_name, unit"),
       ]);
 
       const doctorName = new Map(
