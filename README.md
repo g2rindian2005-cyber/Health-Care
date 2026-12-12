@@ -6,6 +6,14 @@ A complete hospital management system with separate **Admin**, **Patient**, and 
 
 **Created by Gokul Rathod**
 
+## 📥 Download the app
+
+- **Android:** [Download APK](downloads/README.md#-android) — install on your phone.
+- **Windows:** [Install from the website](downloads/README.md#-windows) — desktop icon, own window.
+- **Website:** https://health-care-ngan.netlify.app/
+
+See [downloads/README.md](downloads/README.md) for step-by-step install instructions.
+
 ## Features
 
 - **Authentication & roles** — Email/password sign-up with email confirmation, forgot-password code flow, and role-based panels (Admin / Doctor / Patient). The role always comes from the account, never from the login toggle.
