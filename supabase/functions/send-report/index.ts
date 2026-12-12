@@ -235,7 +235,7 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       if (!order) return json(404, { error: "Lab order not found" });
       if (!(await canSendForPatient(order.patient_id, order.ordered_by))) {
-        return json(403, { error: "You cannot send this report" });
+        return json(403, { error: `You cannot send this report (signed in as ${callerEmail}, role ${role})` });
       }
 
       const [{ data: patientRow }, { data: test }, { data: doctor }] =
@@ -284,7 +284,7 @@ Deno.serve(async (req: Request) => {
         prescription.patient_id,
         prescription.doctor_id,
       ))) {
-        return json(403, { error: "You cannot send this prescription" });
+        return json(403, { error: `You cannot send this prescription (signed in as ${callerEmail}, role ${role})` });
       }
 
       const [{ data: patientRow }, { data: medicine }, { data: doctor }] =
@@ -322,7 +322,7 @@ Deno.serve(async (req: Request) => {
       if (!patientId) return json(400, { error: "patient_id is required" });
       // Complete history: admin or the patient themselves only.
       if (!(await canSendForPatient(patientId, null, false))) {
-        return json(403, { error: "You cannot send this history report" });
+        return json(403, { error: `You cannot send this history report (signed in as ${callerEmail}, role ${role})` });
       }
 
       const { data: patientRow } = await admin
