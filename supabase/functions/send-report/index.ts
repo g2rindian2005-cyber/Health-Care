@@ -15,11 +15,12 @@
 // Optional:
 //   SMTP_PORT      default 587 (465 uses implicit TLS)
 //
-// SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are
-// provided automatically by Supabase. The service-role key is used
-// only inside this function to read the report and, AFTER a
-// successful send, mark report_sent_at / report_sent_to. It must
-// never be placed in frontend code.
+// SUPABASE_URL and the API keys are provided automatically by
+// Supabase (legacy SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY, or
+// the newer SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS). The
+// service/secret key is used only inside this function to read the
+// report and, AFTER a successful send, mark report_sent_at /
+// report_sent_to. It must never be placed in frontend code.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.14";
@@ -111,8 +112,21 @@ Deno.serve(async (req: Request) => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  // Newer Supabase projects provide publishable/secret keys as JSON
+  // dictionaries; older ones provide the legacy anon/service-role
+  // keys. Prefer the new keys, fall back to the legacy ones.
+  const keyFromDict = (name: string): string => {
+    try {
+      const dict = JSON.parse(Deno.env.get(name) ?? "{}");
+      const values = Object.values(dict);
+      if (values.length && typeof values[0] === "string") return values[0];
+    } catch { /* ignore */ }
+    return "";
+  };
+  const anonKey = keyFromDict("SUPABASE_PUBLISHABLE_KEYS") ||
+    (Deno.env.get("SUPABASE_ANON_KEY") ?? "");
+  const serviceRoleKey = keyFromDict("SUPABASE_SECRET_KEYS") ||
+    (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   const smtpHost = Deno.env.get("SMTP_HOST") ?? "";
   const smtpUsername = Deno.env.get("SMTP_USERNAME") ?? "";
   const smtpPassword = Deno.env.get("SMTP_PASSWORD") ?? "";
