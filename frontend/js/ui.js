@@ -562,6 +562,70 @@ function buildDoctorSidebarHTML() {
 </div>`;
 }
 
+
+/* ── Back navigation (on-screen button + Android hardware back) ──
+   Order: close open overlay/modal first, then browser history,
+   then role home/dashboard. Only on home does Android back ask
+   before minimizing — the app never exits directly by surprise. */
+function _isHomePage() {
+  const path = window.location.pathname;
+  return /(^|\/)dashboard\.html$/.test(path)
+    || /\/(patient|doctor)\/my-appointments\.html$/.test(path)
+    || /(^|\/)index\.html$/.test(path) || path.endsWith('/');
+}
+function _roleHomePath() {
+  const role = localStorage.getItem('hms_role') || sessionStorage.getItem('hms_role') || 'patient';
+  const home = { patient: 'patient/my-appointments.html', doctor: 'doctor/my-appointments.html', admin: 'dashboard.html' };
+  return resolveRoot(home[role] || home.patient);
+}
+function _closeOpenOverlay() {
+  const dd = document.getElementById('notifDropdown');
+  if (dd && !dd.hidden) { dd.hidden = true; return true; }
+  const modal = document.querySelector('.modal-overlay.show');
+  if (modal) { modal.classList.remove('show'); return true; }
+  const sidebar = document.querySelector('.sidebar.open');
+  if (sidebar) {
+    sidebar.classList.remove('open');
+    document.getElementById('sidebarOverlay')?.classList.remove('show');
+    return true;
+  }
+  return false;
+}
+function goBack() {
+  if (_closeOpenOverlay()) return;
+  if (window.history.length > 1 && document.referrer
+      && new URL(document.referrer).origin === window.location.origin) {
+    window.history.back();
+    return;
+  }
+  if (!_isHomePage()) window.location.href = _roleHomePath();
+}
+function _initBackNavigation() {
+  const btn = document.getElementById('topbarBackBtn');
+  if (btn) {
+    if (_isHomePage()) btn.style.display = 'none';
+    btn.addEventListener('click', goBack);
+  }
+  /* Android hardware back via Capacitor App plugin (native app only;
+     in a normal browser this block does nothing and browser back
+     works naturally). */
+  try {
+    const Cap = window.Capacitor;
+    const App = Cap && Cap.Plugins && Cap.Plugins.App;
+    if (!App || !App.addListener || window._hcBackWired) return;
+    window._hcBackWired = true;
+    App.addListener('backButton', function (ev) {
+      if (_closeOpenOverlay()) return;
+      if (ev && ev.canGoBack && !_isHomePage()) { window.history.back(); return; }
+      if (!_isHomePage()) { window.location.href = _roleHomePath(); return; }
+      if (window.confirm('Exit HealthCare?')) {
+        if (App.minimizeApp) App.minimizeApp();
+        else if (App.exitApp) App.exitApp();
+      }
+    });
+  } catch (e) { /* web browser — nothing to wire */ }
+}
+
 /* ── Topbar HTML ──────────────────────────────────────────── */
 function buildTopbar(title, subtitle) {
   const p = _prefix();
@@ -572,6 +636,13 @@ function buildTopbar(title, subtitle) {
       <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/>
       <line x1="4" x2="20" y1="18" y2="18"/>
     </svg>
+  </button>
+  <button class="topbar-btn" id="topbarBackBtn" title="Back" aria-label="Back"
+          style="display:inline-flex;align-items:center;gap:4px;width:auto;padding:0 10px;font-weight:600;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m15 18-6-6 6-6"/>
+    </svg><span>Back</span>
   </button>
   <div class="topbar-left">
     <div>
@@ -731,6 +802,9 @@ function initApp(opts = {}) {
 
   /* Dark mode toggle */
   document.getElementById('themeToggleBtn')?.addEventListener('click', toggleTheme);
+
+  /* Back button + Android hardware back */
+  _initBackNavigation();
 
   /* Notification bell + dropdown (live data, best-effort) */
   _initNotifBell();
@@ -1505,3 +1579,7 @@ function buildPagination(container, total, page, perPage, onPage) {
   html += '</div>';
   container.innerHTML = html;
 }
+
+/* Pages without initApp (login/register/landing) still get the
+   Android hardware-back guard so back never exits by surprise. */
+document.addEventListener('DOMContentLoaded', function () { _initBackNavigation(); });
