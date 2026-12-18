@@ -408,6 +408,54 @@ function buildPatientSidebarHTML() {
       My Reports
     </a>
   </div>
+  <div class="nav-group">
+    <span class="nav-group-label">Health Tools</span>
+    <a href="${p}patient/find-hospital.html#hospitals" class="nav-item" data-page="find-hospital">
+      <span class="nav-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/><path d="M5 21V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M15 11h4a2 2 0 0 1 2 2v8"/><path d="M10 8v4"/><path d="M8 10h4"/>
+        </svg>
+      </span>
+      Find Best Hospital
+    </a>
+    <a href="${p}patient/find-hospital.html#sos" class="nav-item" data-page="find-hospital-sos">
+      <span class="nav-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </span>
+      Emergency SOS
+    </a>
+    <a href="${p}patient/find-hospital.html#medicine" class="nav-item" data-page="find-hospital-medicine">
+      <span class="nav-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7z"/><path d="m8.5 8.5 7 7"/>
+        </svg>
+      </span>
+      Medicine Reminder
+    </a>
+    <a href="${p}patient/find-hospital.html#scheme" class="nav-item" data-page="find-hospital-scheme">
+      <span class="nav-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>
+        </svg>
+      </span>
+      Scheme Check
+    </a>
+    <a href="${p}patient/find-hospital.html#bill" class="nav-item" data-page="find-hospital-bill">
+      <span class="nav-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/>
+        </svg>
+      </span>
+      Bill Estimate
+    </a>
+  </div>
 </nav>
 
 <div class="sidebar-footer">

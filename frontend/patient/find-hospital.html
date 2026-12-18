@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Hospital & Health Tools — HealthCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=12">
+  <style>
+    /* ── Health Tools — dark navy premium (approved demo look) ── */
+    .ht-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+    .ht-tab{border:1px solid rgba(147,197,253,.30);background:#101d42;color:#c7d7f5;font-weight:700;font-size:13.5px;border-radius:999px;padding:10px 16px;cursor:pointer}
+    .ht-tab.active{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent}
+    .ht-tab.sos-tab{border-color:rgba(248,113,113,.55);color:#fca5a5}
+    .ht-tab.sos-tab.active{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+    .ht-panel{display:none}.ht-panel.active{display:block}
+    .ht-card{background:linear-gradient(155deg,#0d2f6b 0%,#0a2450 55%,#0e2f6e 100%);border:1px solid rgba(147,197,253,.22);color:#e6eef7;border-radius:18px;padding:20px;box-shadow:0 18px 38px -14px rgba(11,47,107,.55);margin-bottom:16px}
+    .ht-card h3{color:#fff;margin:0 0 4px;font-size:18px}
+    .ht-card p.sub{color:rgba(219,234,254,.78);font-size:13px;margin:0 0 14px}
+    .ht-note{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:16px}
+    .ht-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .ht-controls input,.ht-controls select,.ht-form input,.ht-form select{flex:1 1 160px;min-width:0;border:1.5px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 13px;font-size:14px;font-weight:600;color:#f1f5f9;background:#0d1b3e;outline:none}
+    .ht-controls input:focus,.ht-controls select:focus,.ht-form input:focus,.ht-form select:focus{border-color:#3b82f6}
+    .ht-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .ht-chip{border:1px solid rgba(147,197,253,.35);background:transparent;color:#bfdbfe;font-weight:700;font-size:12.5px;border-radius:999px;padding:7px 13px;cursor:pointer}
+    .ht-chip.active{background:#2563eb;color:#fff;border-color:transparent}
+    .hosp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+    .hosp{background:#101d42;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:18px;position:relative}
+    .hosp.best{border-color:#f59e0b;box-shadow:0 0 0 1px #f59e0b,0 14px 30px -12px rgba(245,158,11,.45)}
+    .hosp .badge-best{position:absolute;top:-11px;left:16px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:11px;font-weight:800;letter-spacing:.6px;border-radius:999px;padding:4px 11px}
+    .hosp h4{color:#fff;margin:2px 0 4px;font-size:16.5px}
+    .hosp .meta{color:#94a3b8;font-size:13px;line-height:1.65}
+    .hosp .stars{color:#fbbf24;font-weight:800}
+    .hosp .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+    .tag{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(59,130,246,.18);color:#93c5fd}
+    .tag.green{background:rgba(34,197,94,.16);color:#86efac}
+    .tag.red{background:rgba(239,68,68,.16);color:#fca5a5}
+    .tag.gray{background:rgba(148,163,184,.16);color:#cbd5e1}
+    .hosp .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .ht-btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:11px;padding:10px 15px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none}
+    .ht-btn.blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
+    .ht-btn.ghost{background:rgba(255,255,255,.08);color:#dbeafe;border:1px solid rgba(147,197,253,.35)}
+    .ht-btn.green{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}
+    .ht-btn.red{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+    .ht-btn.amber{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+    .ht-btn:disabled{opacity:.55;cursor:not-allowed}
+    .sos-wrap{text-align:center;padding:10px 0 4px}
+    .sos-btn{width:170px;height:170px;border-radius:50%;border:6px solid rgba(248,113,113,.45);background:radial-gradient(circle at 35% 30%,#f87171,#dc2626 65%,#991b1b);color:#fff;font-size:30px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 20px 44px -12px rgba(220,38,38,.65);animation:sosPulse 2s infinite}
+    @keyframes sosPulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}70%{box-shadow:0 0 0 26px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+    .sos-count{font-size:44px;font-weight:900;color:#fca5a5;margin:14px 0 4px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+    .med-row{display:flex;align-items:center;gap:12px;background:#101d42;border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:14px 16px;margin-bottom:10px;flex-wrap:wrap}
+    .med-row .info{flex:1 1 180px;min-width:0}
+    .med-row .name{color:#fff;font-weight:800;font-size:15px}
+    .med-row .when{color:#94a3b8;font-size:12.5px}
+    .med-row.done{opacity:.62}.med-row.done .name{text-decoration:line-through}
+    .ht-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .ht-form label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#93c5fd;margin-bottom:6px}
+    .ht-form .full{grid-column:1/-1}
+    .bill-row{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px dashed rgba(255,255,255,.14);font-size:14px;color:#dbeafe}
+    .bill-row.total{border-bottom:none;font-size:17px;font-weight:900;color:#fff;padding-top:13px}
+    .bill-row.pay{color:#86efac;font-weight:800}
+    input[type=range]{width:100%;accent-color:#3b82f6}
+    .empty{color:#94a3b8;text-align:center;padding:26px 10px;font-size:14px}
+    @media(max-width:900px){.grid2{grid-template-columns:1fr}.ht-form{grid-template-columns:1fr}}
+    @media(max-width:560px){.hosp-grid{grid-template-columns:1fr}.ht-tab{flex:1 1 42%;text-align:center}.sos-btn{width:150px;height:150px}}
+  </style>
+</head>
+<body class="dash-blue">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-content fade-in">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Find Hospital &amp; Health Tools</h1>
+          <p>Best hospital, emergency help, medicine reminder, scheme check and bill estimate</p>
+        </div>
+      </div>
+
+      <div class="ht-tabs" role="tablist">
+        <button class="ht-tab active" data-tab="hospitals">Find Best Hospital</button>
+        <button class="ht-tab sos-tab" data-tab="sos">Emergency SOS</button>
+        <button class="ht-tab" data-tab="medicine">Medicine Reminder</button>
+        <button class="ht-tab" data-tab="scheme">Insurance / Scheme Check</button>
+        <button class="ht-tab" data-tab="bill">Bill Estimate</button>
+      </div>
+
+      <!-- ═══ 1. FIND BEST HOSPITAL ═══ -->
+      <section class="ht-panel active" id="panel-hospitals">
+        <div class="ht-note">Sample hospital data — verify before visiting. Ratings, distance and fees below are sample values to show how this works; please confirm with the hospital before you go.</div>
+        <div class="ht-controls">
+          <input type="search" id="hospSearch" placeholder="Search hospital or area..." aria-label="Search hospital">
+          <select id="hospSort" aria-label="Sort hospitals">
+            <option value="best">Sort: Best match</option>
+            <option value="rating">Sort: Highest rating</option>
+            <option value="distance">Sort: Nearest first</option>
+            <option value="fee">Sort: Lowest fees</option>
+          </select>
+        </div>
+        <div class="ht-chips" id="specChips"></div>
+        <div class="hosp-grid" id="hospGrid"></div>
+      </section>
+
+      <!-- ═══ 2. EMERGENCY SOS ═══ -->
+      <section class="ht-panel" id="panel-sos">
+        <div class="ht-card">
+          <h3>Emergency SOS</h3>
+          <p class="sub">In a medical emergency, call 108 (free ambulance) first. Pressing SOS starts a 3-second countdown — you can cancel if pressed by mistake.</p>
+          <div class="sos-wrap">
+            <button class="sos-btn" id="sosBtn" aria-label="Emergency SOS">SOS</button>
+            <div id="sosState"></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px">
+            <a class="ht-btn red" href="tel:108">Call 108 Ambulance</a>
+            <a class="ht-btn ghost" href="tel:112">Call 112 Emergency</a>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="ht-card">
+            <h3>Nearest 24x7 Hospital</h3>
+            <p class="sub">From the sample hospital list — verify before visiting.</p>
+            <div id="nearest247"></div>
+          </div>
+          <div class="ht-card">
+            <h3>First-Aid Quick Guides</h3>
+            <p class="sub">Basic steps while help arrives. This is not a substitute for medical care.</p>
+            <div id="firstAid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 3. MEDICINE REMINDER ═══ -->
+      <section class="ht-panel" id="panel-medicine">
+        <div class="grid2">
+          <div class="ht-card">
+            <h3>Today's Medicines</h3>
+            <p class="sub" id="medProgress">No medicines added yet.</p>
+            <div id="medList"></div>
+          </div>
+          <div class="ht-card">
+            <h3>Add Medicine</h3>
+            <p class="sub">Saved on this device for your account. Keep this page open to see reminder popups.</p>
+            <form class="ht-form" id="medForm">
+              <div class="full"><label for="medName">Medicine name</label><input id="medName" required placeholder="e.g. Paracetamol 500mg"></div>
+              <div><label for="medTime">Time</label><input id="medTime" type="time" required></div>
+              <div><label for="medWhen">When</label>
+                <select id="medWhen"><option>After food</option><option>Before food</option><option>With food</option><option>Any time</option></select></div>
+              <div class="full"><button class="ht-btn blue" type="submit" style="width:100%;justify-content:center">Add Reminder</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 4. INSURANCE / SCHEME CHECK ═══ -->
+      <section class="ht-panel" id="panel-scheme">
+        <div class="ht-note">Sample coverage data — please verify with the hospital and your scheme office before treatment. Coverage rules change and final approval is by the scheme/insurer.</div>
+        <div class="ht-card">
+          <h3>Check Your Scheme</h3>
+          <p class="sub">Select your scheme to see which sample hospitals show as covered.</p>
+          <div class="ht-controls">
+            <select id="schemeSelect" aria-label="Select scheme">
+              <option value="pmjay">Ayushman Bharat (PM-JAY)</option>
+              <option value="aarogyasri">Aarogyasri (Telangana)</option>
+              <option value="private">Private Health Insurance</option>
+              <option value="cghs">CGHS / ECHS</option>
+            </select>
+          </div>
+          <form class="ht-form" id="eligForm">
+            <div><label for="eligCard">Do you have the scheme card?</label>
+              <select id="eligCard"><option value="yes">Yes, I have the card</option><option value="no">No card yet</option><option value="unsure">Not sure</option></select></div>
+            <div><label for="eligIncome">Family annual income</label>
+              <select id="eligIncome"><option value="low">Below ₹2.5 lakh</option><option value="mid">₹2.5 – ₹5 lakh</option><option value="high">Above ₹5 lakh</option></select></div>
+            <div class="full"><button class="ht-btn blue" type="submit">Check Eligibility</button></div>
+          </form>
+          <div id="eligResult" style="margin-top:14px"></div>
+        </div>
+        <div class="hosp-grid" id="schemeGrid"></div>
+      </section>
+
+      <!-- ═══ 5. BILL ESTIMATE ═══ -->
+      <section class="ht-panel" id="panel-bill">
+        <div class="grid2">
+          <div class="ht-card">
+            <h3>Estimate Your Bill</h3>
+            <p class="sub">Select treatment and stay details to see an approximate cost.</p>
+            <div class="ht-form">
+              <div class="full"><label for="billTreatment">Treatment</label><select id="billTreatment"></select></div>
+              <div><label for="billType">Hospital type</label>
+                <select id="billType"><option value="govt">Government</option><option value="private" selected>Private</option><option value="premium">Premium Private</option></select></div>
+              <div><label for="billRoom">Room type</label>
+                <select id="billRoom"><option value="general">General Ward</option><option value="semi" selected>Semi-Private</option><option value="private">Private Room</option><option value="icu">ICU</option></select></div>
+              <div><label for="billDays">Days of stay</label><input id="billDays" type="number" min="1" max="30" value="3"></div>
+              <div><label for="billCover">Insurance / scheme covers: <span id="billCoverVal">0%</span></label>
+                <input id="billCover" type="range" min="0" max="100" step="5" value="0"></div>
+            </div>
+          </div>
+          <div class="ht-card">
+            <h3>Approximate Break-up</h3>
+            <p class="sub">Estimate only — actual bill depends on your condition, tests and hospital. Confirm the estimate at the hospital billing desk.</p>
+            <div id="billBreakup"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/ui.js"></script>
+<script src="../js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/api.js"></script>
+<script>
+  initApp({ page: 'find-hospital', title: 'Find Hospital & Health Tools', subtitle: 'My Care' });
+
+  /* ── Sample hospital data (clearly labeled in UI; no Places API key) ── */
+  const HOSPITALS = [
+    { id:1, name:'HealthCare Hospital (Our Hospital)', area:'Hyderabad', distance:1.2, rating:4.8, fee:400, open24:true,  specs:['General','Heart','Bone','Child','Emergency'], schemes:['pmjay','aarogyasri','private','cghs'], phone:'108', ours:true },
+    { id:2, name:'Sample City Care Hospital', area:'Banjara Hills', distance:3.4, rating:4.6, fee:800, open24:true,  specs:['Heart','Emergency','General'], schemes:['pmjay','private'], phone:'04000000002' },
+    { id:3, name:'Sample Sunrise Multispeciality', area:'Kukatpally', distance:6.1, rating:4.4, fee:600, open24:true,  specs:['Bone','General','Child'], schemes:['aarogyasri','private','cghs'], phone:'04000000003' },
+    { id:4, name:'Sample Little Stars Children Hospital', area:'Ameerpet', distance:4.8, rating:4.7, fee:500, open24:false, specs:['Child','General'], schemes:['private'], phone:'04000000004' },
+    { id:5, name:'Sample Heartline Institute', area:'Jubilee Hills', distance:5.5, rating:4.9, fee:1200, open24:true, specs:['Heart','Emergency'], schemes:['pmjay','private','cghs'], phone:'04000000005' },
+    { id:6, name:'Sample Govt General Hospital', area:'Afzalgunj', distance:7.9, rating:4.1, fee:50, open24:true,   specs:['General','Emergency','Bone','Child'], schemes:['pmjay','aarogyasri','cghs'], phone:'04000000006' },
+    { id:7, name:'Sample Bone & Joint Centre', area:'Secunderabad', distance:8.6, rating:4.5, fee:700, open24:false, specs:['Bone'], schemes:['private','cghs'], phone:'04000000007' },
+    { id:8, name:'Sample Green Valley Hospital', area:'LB Nagar', distance:10.3, rating:4.3, fee:450, open24:true, specs:['General','Child','Emergency'], schemes:['pmjay','aarogyasri'], phone:'04000000008' }
+  ];
+  const SCHEME_NAMES = { pmjay:'Ayushman Bharat (PM-JAY)', aarogyasri:'Aarogyasri', private:'Private Insurance', cghs:'CGHS / ECHS' };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+  /* ── Tabs (also open from sidebar hash links) ── */
+  function showTab(name) {
+    document.querySelectorAll('.ht-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    document.querySelectorAll('.ht-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  }
+  document.querySelectorAll('.ht-tab').forEach(t => t.addEventListener('click', () => {
+    showTab(t.dataset.tab);
+    history.replaceState(null, '', '#' + t.dataset.tab);
+  }));
+  const startTab = (location.hash || '').replace('#', '');
+  if (['hospitals','sos','medicine','scheme','bill'].includes(startTab)) showTab(startTab);
+  window.addEventListener('hashchange', () => {
+    const t = (location.hash || '').replace('#', '');
+    if (['hospitals','sos','medicine','scheme','bill'].includes(t)) showTab(t);
+  });
+
+  /* ── 1. Find Best Hospital ── */
+  const SPECS = ['All','General','Heart','Bone','Child','Emergency'];
+  let activeSpec = 'All';
+  const chipsEl = document.getElementById('specChips');
+  chipsEl.innerHTML = SPECS.map(s => `<button class="ht-chip${s==='All'?' active':''}" data-spec="${s}">${s}</button>`).join('');
+  chipsEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-spec]'); if (!b) return;
+    activeSpec = b.dataset.spec;
+    chipsEl.querySelectorAll('.ht-chip').forEach(c => c.classList.toggle('active', c === b));
+    renderHospitals();
+  });
+  document.getElementById('hospSearch').addEventListener('input', renderHospitals);
+  document.getElementById('hospSort').addEventListener('change', renderHospitals);
+
+  function score(h) { return h.rating * 20 - h.distance * 1.5 - h.fee / 100 + (h.open24 ? 5 : 0) + (h.ours ? 8 : 0); }
+  function hospCard(h, isBest, scheme) {
+    const covered = scheme ? h.schemes.includes(scheme) : null;
+    return `<div class="hosp${isBest ? ' best' : ''}">
+      ${isBest ? '<span class="badge-best">★ BEST FOR YOU</span>' : ''}
+      <h4>${esc(h.name)}</h4>
+      <div class="meta">
+        <span class="stars">★ ${h.rating.toFixed(1)}</span> (sample rating) · ${h.distance} km away<br>
+        ${esc(h.area)} · ${h.open24 ? 'Open 24x7' : 'Day hours'} · Consultation from ${inr(h.fee)}
+      </div>
+      <div class="tags">${h.specs.map(s => `<span class="tag">${esc(s)}</span>`).join('')}
+        ${covered === true ? '<span class="tag green">Covered in selected scheme (sample)</span>' : ''}
+        ${covered === false ? '<span class="tag red">Not covered in selected scheme (sample)</span>' : ''}
+      </div>
+      <div class="actions">
+        <a class="ht-btn ghost" href="tel:${esc(h.phone)}">Call</a>
+        <a class="ht-btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(h.name + ' ' + h.area)}">Directions</a>
+        ${h.ours ? '<a class="ht-btn blue" href="book-appointment.html">Book Appointment</a>' : ''}
+      </div>
+    </div>`;
+  }
+  function renderHospitals() {
+    const q = document.getElementById('hospSearch').value.trim().toLowerCase();
+    const sort = document.getElementById('hospSort').value;
+    let list = HOSPITALS.filter(h =>
+      (activeSpec === 'All' || h.specs.includes(activeSpec)) &&
+      (!q || (h.name + ' ' + h.area + ' ' + h.specs.join(' ')).toLowerCase().includes(q)));
+    const bestId = list.length ? [...list].sort((a,b) => score(b) - score(a))[0].id : null;
+    if (sort === 'rating') list.sort((a,b) => b.rating - a.rating);
+    else if (sort === 'distance') list.sort((a,b) => a.distance - b.distance);
+    else if (sort === 'fee') list.sort((a,b) => a.fee - b.fee);
+    else list.sort((a,b) => score(b) - score(a));
+    document.getElementById('hospGrid').innerHTML = list.length
+      ? list.map(h => hospCard(h, h.id === bestId)).join('')
+      : '<div class="empty">No sample hospitals match. Try another search or speciality.</div>';
+  }
+  renderHospitals();
+
+  /* ── 2. Emergency SOS ── */
+  const nearest = HOSPITALS.filter(h => h.open24).sort((a,b) => a.distance - b.distance)[0];
+  document.getElementById('nearest247').innerHTML = hospCard(nearest, false);
+  const FIRST_AID = [
+    ['Chest pain', 'Sit the person down, loosen tight clothes, call 108 at once. Do not let them drive.'],
+    ['Heavy bleeding', 'Press a clean cloth firmly on the wound and keep pressing. Raise the limb if possible. Call 108.'],
+    ['Fainting', 'Lay the person flat, raise legs slightly, loosen clothes. If not awake in 1 minute, call 108.'],
+    ['Burns', 'Cool under running water for 10 minutes. Do not apply ice, oil or toothpaste. Cover loosely.'],
+    ['Snake bite', 'Keep the person still and calm, keep bitten part below heart level, remove rings/bangles, go to hospital fast. Do not cut or suck the wound.']
+  ];
+  document.getElementById('firstAid').innerHTML = FIRST_AID.map(([t, d]) =>
+    `<div style="padding:9px 2px;border-bottom:1px dashed rgba(255,255,255,.14)"><b style="color:#fff">${esc(t)}:</b> <span style="color:#dbeafe;font-size:13.5px">${esc(d)}</span></div>`).join('');
+
+  let sosTimer = null;
+  document.getElementById('sosBtn').addEventListener('click', () => {
+    const state = document.getElementById('sosState');
+    if (sosTimer) return;
+    let n = 3;
+    const render = () => { state.innerHTML =
+      `<div class="sos-count">${n}</div><p style="color:#fecaca;font-size:13.5px">Calling emergency help in ${n}... </p>
+       <button class="ht-btn ghost" id="sosCancel">Cancel SOS</button>`;
+      document.getElementById('sosCancel').addEventListener('click', () => {
+        clearInterval(sosTimer); sosTimer = null;
+        state.innerHTML = '<p style="color:#86efac;font-weight:700;margin-top:12px">SOS cancelled. Stay safe.</p>';
+      }); };
+    render();
+    sosTimer = setInterval(() => {
+      n--;
+      if (n > 0) { render(); return; }
+      clearInterval(sosTimer); sosTimer = null;
+      state.innerHTML = `<p style="color:#fecaca;font-weight:800;margin-top:14px">Call 108 now for a free ambulance.</p>
+        <a class="ht-btn red" href="tel:108" style="margin-top:8px">Call 108 Ambulance</a>
+        <p style="color:#94a3b8;font-size:12.5px;margin-top:10px">Nearest 24x7 (sample): ${esc(nearest.name)}, ${nearest.distance} km. Share your live location with a family member from your phone.</p>`;
+      window.location.href = 'tel:108';
+    }, 1000);
+  });
+
+  /* ── 3. Medicine Reminder (localStorage per user email) ── */
+  const medKey = 'hc_medicine_reminders_' + ((typeof getMyEmail === 'function' && getMyEmail()) || 'guest');
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  function loadMeds() { try { return JSON.parse(localStorage.getItem(medKey)) || []; } catch (e) { return []; } }
+  function saveMeds(m) { try { localStorage.setItem(medKey, JSON.stringify(m)); } catch (e) {} }
+  function renderMeds() {
+    const meds = loadMeds().sort((a,b) => a.time.localeCompare(b.time));
+    const done = meds.filter(m => m.takenDate === todayStr()).length;
+    document.getElementById('medProgress').textContent = meds.length
+      ? `${done} of ${meds.length} doses taken today.` : 'No medicines added yet.';
+    document.getElementById('medList').innerHTML = meds.length ? meds.map(m => {
+      const taken = m.takenDate === todayStr();
+      const snoozed = m.snoozeUntil && Date.now() < m.snoozeUntil && !taken;
+      return `<div class="med-row${taken ? ' done' : ''}">
+        <div class="info"><div class="name">${esc(m.name)}</div>
+        <div class="when">${esc(m.time)} · ${esc(m.when)}${snoozed ? ' · Snoozed' : ''}${taken ? ' · Taken today' : ''}</div></div>
+        ${taken ? '<span class="tag green">Taken</span>' : `<button class="ht-btn green" data-taken="${m.id}">Taken</button>
+        <button class="ht-btn amber" data-snooze="${m.id}">Snooze 10 min</button>`}
+        <button class="ht-btn ghost" data-del="${m.id}" aria-label="Delete reminder">Delete</button>
+      </div>`; }).join('')
+      : '<div class="empty">Add your first medicine reminder using the form.</div>';
+  }
+  document.getElementById('medList').addEventListener('click', e => {
+    const meds = loadMeds();
+    const t = e.target.closest('[data-taken]'), s = e.target.closest('[data-snooze]'), d = e.target.closest('[data-del]');
+    if (t) { const m = meds.find(x => x.id == t.dataset.taken); if (m) { m.takenDate = todayStr(); m.snoozeUntil = 0; } }
+    if (s) { const m = meds.find(x => x.id == s.dataset.snooze); if (m) m.snoozeUntil = Date.now() + 10 * 60 * 1000; }
+    if (d) { saveMeds(meds.filter(x => x.id != d.dataset.del)); renderMeds(); return; }
+    if (t || s) { saveMeds(meds); renderMeds(); }
+  });
+  document.getElementById('medForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const meds = loadMeds();
+    meds.push({ id: Date.now(), name: document.getElementById('medName').value.trim(),
+      time: document.getElementById('medTime').value, when: document.getElementById('medWhen').value,
+      takenDate: '', snoozeUntil: 0, lastAlert: '' });
+    saveMeds(meds); e.target.reset(); renderMeds();
+    if (typeof showToast === 'function') showToast('Medicine reminder added.', 'success');
+  });
+  renderMeds();
+  /* Reminder popup while page is open */
+  setInterval(() => {
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    const meds = loadMeds(); let changed = false;
+    meds.forEach(m => {
+      const due = m.takenDate !== todayStr() && m.lastAlert !== todayStr() + hhmm &&
+        (m.time === hhmm || (m.snoozeUntil && Date.now() >= m.snoozeUntil));
+      if (due) { m.lastAlert = todayStr() + hhmm; m.snoozeUntil = 0; changed = true;
+        if (typeof showToast === 'function') showToast('Time to take ' + m.name + ' (' + m.when + ')', 'info', 'Medicine Reminder'); }
+    });
+    if (changed) { saveMeds(meds); renderMeds(); }
+  }, 30000);
+
+  /* ── 4. Insurance / Scheme Check ── */
+  function renderScheme() {
+    const scheme = document.getElementById('schemeSelect').value;
+    const list = [...HOSPITALS].sort((a,b) =>
+      (b.schemes.includes(scheme) - a.schemes.includes(scheme)) || score(b) - score(a));
+    document.getElementById('schemeGrid').innerHTML = list.map(h => hospCard(h, false, scheme)).join('');
+  }
+  document.getElementById('schemeSelect').addEventListener('change', renderScheme);
+  renderScheme();
+  document.getElementById('eligForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const scheme = document.getElementById('schemeSelect').value;
+    const card = document.getElementById('eligCard').value;
+    const income = document.getElementById('eligIncome').value;
+    let msg;
+    if (scheme === 'pmjay' || scheme === 'aarogyasri') {
+      msg = card === 'yes'
+        ? 'You have the card — carry it with Aadhaar to a covered hospital and ask for the scheme help desk before admission.'
+        : (income === 'high'
+          ? 'These schemes are mainly for low-income families. Visit your nearest Common Service Centre (CSC) or hospital help desk to confirm your eligibility.'
+          : 'You may be eligible. Visit your nearest Common Service Centre (CSC) with Aadhaar and ration card to check and get your card made.');
+    } else if (scheme === 'private') {
+      msg = card === 'yes'
+        ? 'Carry your insurance card and policy number. Ask the hospital for cashless pre-approval before planned treatment.'
+        : 'Without a policy, treatment is paid by you. Ask the hospital about EMI options and compare the bill estimate below.';
+    } else {
+      msg = 'CGHS/ECHS is for central government employees, pensioners and ex-servicemen families. Carry your CGHS/ECHS card and referral if required.';
+    }
+    document.getElementById('eligResult').innerHTML =
+      `<div class="ht-note" style="margin:0"><b>${esc(SCHEME_NAMES[scheme])}:</b> ${esc(msg)}<br><span style="font-weight:500">Guidance only — final eligibility is decided by the scheme/insurer. Please verify before treatment.</span></div>`;
+  });
+
+  /* ── 5. Bill Estimate ── */
+  const TREATMENTS = [
+    { name:'General Consultation + Tests', base:2500 }, { name:'Fever / Infection Treatment', base:12000 },
+    { name:'Appendix Surgery', base:45000 }, { name:'Normal Delivery', base:35000 },
+    { name:'C-Section Delivery', base:65000 }, { name:'Knee Replacement (one knee)', base:180000 },
+    { name:'Angioplasty (one stent)', base:160000 }, { name:'Cataract Surgery (one eye)', base:30000 },
+    { name:'Dengue / ICU Care', base:60000 }, { name:'Fracture Surgery', base:55000 }
+  ];
+  const TYPE_MULT = { govt:0.35, private:1, premium:1.7 };
+  const ROOM_DAY = { general:800, semi:2500, private:5000, icu:12000 };
+  const billSel = document.getElementById('billTreatment');
+  billSel.innerHTML = TREATMENTS.map((t,i) => `<option value="${i}">${esc(t.name)}</option>`).join('');
+  function renderBill() {
+    const t = TREATMENTS[+billSel.value];
+    const mult = TYPE_MULT[document.getElementById('billType').value];
+    const days = Math.max(1, Math.min(30, +document.getElementById('billDays').value || 1));
+    const room = ROOM_DAY[document.getElementById('billRoom').value] * days * (mult === 0.35 ? 0.3 : mult);
+    const procedure = t.base * mult, doctor = procedure * 0.18, tests = procedure * 0.14, meds = procedure * 0.12;
+    const total = procedure + doctor + tests + meds + room;
+    const coverPct = +document.getElementById('billCover').value;
+    document.getElementById('billCoverVal').textContent = coverPct + '%';
+    const covered = total * coverPct / 100, pay = total - covered;
+    const row = (k, v, cls) => `<div class="bill-row ${cls || ''}"><span>${k}</span><span>${inr(v)}</span></div>`;
+    document.getElementById('billBreakup').innerHTML =
+      row('Treatment / procedure', procedure) + row('Doctor fees (approx)', doctor) +
+      row('Tests & scans (approx)', tests) + row('Medicines (approx)', meds) +
+      row(`Room — ${days} day${days > 1 ? 's' : ''}`, room) +
+      row('Estimated total', total, 'total') +
+      row(`Insurance / scheme covers (${coverPct}%)`, -covered) +
+      row('You may pay approx', pay, 'pay') +
+      `<p style="color:#94a3b8;font-size:12.5px;margin-top:10px">Usual range for this selection: ${inr(total * 0.8)} – ${inr(total * 1.25)}. Estimate only, not a quotation.</p>`;
+  }
+  ['billTreatment','billType','billRoom','billDays','billCover'].forEach(id =>
+    document.getElementById(id).addEventListener('input', renderBill));
+  renderBill();
+</script>
+</body>
+</html>
