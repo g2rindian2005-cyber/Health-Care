@@ -62,6 +62,14 @@
     .bill-row.pay{color:#86efac;font-weight:800}
     input[type=range]{width:100%;accent-color:#3b82f6}
     .empty{color:#94a3b8;text-align:center;padding:26px 10px;font-size:14px}
+    .med-alarm-overlay{position:fixed;inset:0;background:rgba(2,8,28,.72);display:none;align-items:center;justify-content:center;z-index:2000;padding:18px}
+    .med-alarm-overlay.show{display:flex}
+    .med-alarm{background:linear-gradient(155deg,#0d2f6b,#0a2450);border:2px solid #f59e0b;border-radius:20px;padding:26px 22px;max-width:400px;width:100%;text-align:center;color:#e6eef7;box-shadow:0 24px 60px -12px rgba(245,158,11,.55);animation:alarmPulse 1s infinite}
+    @keyframes alarmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+    .med-alarm .bell{font-size:46px;line-height:1}
+    .med-alarm h3{color:#fff;margin:10px 0 4px;font-size:21px}
+    .med-alarm p{color:#bfdbfe;font-size:14px;margin:0 0 18px}
+    .med-alarm .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
     @media(max-width:900px){.grid2{grid-template-columns:1fr}.ht-form{grid-template-columns:1fr}}
     @media(max-width:560px){.hosp-grid{grid-template-columns:1fr}.ht-tab{flex:1 1 42%;text-align:center}.sos-btn{width:150px;height:150px}}
   </style>
@@ -138,6 +146,12 @@
           <div class="ht-card">
             <h3>Today's Medicines</h3>
             <p class="sub" id="medProgress">No medicines added yet.</p>
+            <div class="ht-controls">
+              <button class="ht-btn amber" type="button" id="medTestSound">🔔 Test Sound</button>
+              <button class="ht-btn ghost" type="button" id="medSoundToggle">Sound: On</button>
+              <button class="ht-btn blue" type="button" id="medTestReminder">Test Reminder</button>
+            </div>
+            <p class="sub">Tap Test Sound once so your phone allows the alarm sound. When it is medicine time, the alarm will ring and vibrate while this app/page is open.</p>
             <div id="medList"></div>
           </div>
           <div class="ht-card">
@@ -205,6 +219,19 @@
         </div>
       </section>
 
+    </div>
+  </div>
+</div>
+
+<div class="med-alarm-overlay" id="medAlarmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="medAlarmTitle">
+  <div class="med-alarm">
+    <div class="bell">🔔</div>
+    <h3 id="medAlarmTitle">Medicine Reminder</h3>
+    <p id="medAlarmText">Time to take your medicine.</p>
+    <div class="actions">
+      <button class="ht-btn green" type="button" id="medAlarmTaken">Taken</button>
+      <button class="ht-btn amber" type="button" id="medAlarmSnooze">Snooze 10 min</button>
+      <button class="ht-btn red" type="button" id="medAlarmStop">Stop Sound</button>
     </div>
   </div>
 </div>
@@ -341,6 +368,104 @@
   const todayStr = () => new Date().toISOString().slice(0, 10);
   function loadMeds() { try { return JSON.parse(localStorage.getItem(medKey)) || []; } catch (e) { return []; } }
   function saveMeds(m) { try { localStorage.setItem(medKey, JSON.stringify(m)); } catch (e) {} }
+
+  /* ── Medicine alarm sound (WebAudio beeps + vibration, no audio file) ── */
+  const medSoundKey = 'hc_medicine_sound_' + ((typeof getMyEmail === 'function' && getMyEmail()) || 'guest');
+  let medSoundOn = true;
+  try { medSoundOn = localStorage.getItem(medSoundKey) !== 'off'; } catch (e) {}
+  let medAudioCtx = null, medAlarmTimer = null, medVibrateTimer = null, medAlarmMedId = null;
+  function unlockMedAudio() {
+    try {
+      if (!medAudioCtx) medAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (medAudioCtx.state === 'suspended') medAudioCtx.resume();
+    } catch (e) {}
+    return medAudioCtx;
+  }
+  /* Browsers allow sound only after a user tap — unlock on first interaction */
+  document.addEventListener('pointerdown', unlockMedAudio, { once: true });
+  function medBeep(freq, startAt, dur) {
+    const ctx = unlockMedAudio(); if (!ctx) return;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.5, startAt + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(startAt); osc.stop(startAt + dur + 0.05);
+  }
+  function medBeepPattern() {
+    const ctx = unlockMedAudio(); if (!ctx) return;
+    const t = ctx.currentTime + 0.02;
+    medBeep(880, t, 0.28); medBeep(880, t + 0.36, 0.28); medBeep(1174, t + 0.72, 0.42);
+  }
+  function stopMedAlarm() {
+    if (medAlarmTimer) { clearInterval(medAlarmTimer); medAlarmTimer = null; }
+    if (medVibrateTimer) { clearInterval(medVibrateTimer); medVibrateTimer = null; }
+    if (navigator.vibrate) navigator.vibrate(0);
+  }
+  function startMedAlarm() {
+    stopMedAlarm();
+    if (!medSoundOn) return;
+    medBeepPattern();
+    medAlarmTimer = setInterval(medBeepPattern, 1600);
+    if (navigator.vibrate) {
+      navigator.vibrate([400, 200, 400, 200, 600]);
+      medVibrateTimer = setInterval(() => navigator.vibrate([400, 200, 400, 200, 600]), 2000);
+    }
+    /* Safety: stop ringing after 2 minutes if nobody responds */
+    setTimeout(() => { if (medAlarmTimer) stopMedAlarm(); }, 120000);
+  }
+  function showMedAlarm(med, isTest) {
+    medAlarmMedId = isTest ? null : med.id;
+    document.getElementById('medAlarmTitle').textContent = isTest ? 'Test Reminder' : 'Medicine Reminder';
+    document.getElementById('medAlarmText').textContent =
+      'Time to take ' + med.name + (med.when ? ' (' + med.when + ')' : '') + (med.time ? ' · ' + med.time : '');
+    document.getElementById('medAlarmOverlay').classList.add('show');
+    startMedAlarm();
+  }
+  function closeMedAlarm() {
+    stopMedAlarm();
+    document.getElementById('medAlarmOverlay').classList.remove('show');
+    medAlarmMedId = null;
+  }
+  function medAlarmAction(action) {
+    if (medAlarmMedId != null) {
+      const meds = loadMeds();
+      const m = meds.find(x => x.id == medAlarmMedId);
+      if (m && action === 'taken') { m.takenDate = todayStr(); m.snoozeUntil = 0; }
+      if (m && action === 'snooze') { const n = new Date(); m.snoozeUntil = Date.now() + 10 * 60 * 1000; m.lastAlert = todayStr() + String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); }
+      saveMeds(meds); renderMeds();
+    }
+    closeMedAlarm();
+  }
+  document.getElementById('medAlarmTaken').addEventListener('click', () => medAlarmAction('taken'));
+  document.getElementById('medAlarmSnooze').addEventListener('click', () => medAlarmAction('snooze'));
+  document.getElementById('medAlarmStop').addEventListener('click', closeMedAlarm);
+  function renderMedSoundToggle() {
+    document.getElementById('medSoundToggle').textContent = medSoundOn ? '🔊 Sound: On' : '🔇 Sound: Off';
+  }
+  document.getElementById('medSoundToggle').addEventListener('click', () => {
+    medSoundOn = !medSoundOn;
+    try { localStorage.setItem(medSoundKey, medSoundOn ? 'on' : 'off'); } catch (e) {}
+    if (!medSoundOn) stopMedAlarm(); else unlockMedAudio();
+    renderMedSoundToggle();
+    if (typeof showToast === 'function') showToast(medSoundOn ? 'Medicine reminder sound is on.' : 'Medicine reminder sound is off.', 'info');
+  });
+  renderMedSoundToggle();
+  document.getElementById('medTestSound').addEventListener('click', () => {
+    unlockMedAudio();
+    if (!medSoundOn) {
+      if (typeof showToast === 'function') showToast('Sound is off. Turn Sound on first.', 'info');
+      return;
+    }
+    medBeepPattern(); setTimeout(medBeepPattern, 1600);
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  });
+  document.getElementById('medTestReminder').addEventListener('click', () => {
+    unlockMedAudio();
+    const meds = loadMeds();
+    showMedAlarm(meds[0] || { name: 'your medicine', when: 'After food', time: '' }, true);
+  });
   function renderMeds() {
     const meds = loadMeds().sort((a,b) => a.time.localeCompare(b.time));
     const done = meds.filter(m => m.takenDate === todayStr()).length;
@@ -362,9 +487,9 @@
     const meds = loadMeds();
     const t = e.target.closest('[data-taken]'), s = e.target.closest('[data-snooze]'), d = e.target.closest('[data-del]');
     if (t) { const m = meds.find(x => x.id == t.dataset.taken); if (m) { m.takenDate = todayStr(); m.snoozeUntil = 0; } }
-    if (s) { const m = meds.find(x => x.id == s.dataset.snooze); if (m) m.snoozeUntil = Date.now() + 10 * 60 * 1000; }
+    if (s) { const m = meds.find(x => x.id == s.dataset.snooze); if (m) { const n = new Date(); m.snoozeUntil = Date.now() + 10 * 60 * 1000; m.lastAlert = todayStr() + String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); } }
     if (d) { saveMeds(meds.filter(x => x.id != d.dataset.del)); renderMeds(); return; }
-    if (t || s) { saveMeds(meds); renderMeds(); }
+    if (t || s) { stopMedAlarm(); saveMeds(meds); renderMeds(); }
   });
   document.getElementById('medForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -385,6 +510,7 @@
       const due = m.takenDate !== todayStr() && m.lastAlert !== todayStr() + hhmm &&
         (m.time === hhmm || (m.snoozeUntil && Date.now() >= m.snoozeUntil));
       if (due) { m.lastAlert = todayStr() + hhmm; m.snoozeUntil = 0; changed = true;
+        showMedAlarm(m, false);
         if (typeof showToast === 'function') showToast('Time to take ' + m.name + ' (' + m.when + ')', 'info', 'Medicine Reminder'); }
     });
     if (changed) { saveMeds(meds); renderMeds(); }
